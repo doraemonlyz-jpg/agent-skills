@@ -2,7 +2,7 @@
 name: citrix-vdi-ops
 description: Operate and read code/resources inside a Citrix VDI desktop window from macOS automation — window capture, Vision OCR transcription, keyboard/mouse event injection, browser address-bar navigation recipes, login-state probes, and background watchers. Use when the target environment (internal GitLab, Jenkins, web consoles, repos reachable only inside the virtual desktop) is inaccessible from the host and must be driven through the Citrix window titled 开发桌面系统.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   short-description: Drive the Citrix VDI window blind — capture, OCR, inject, verify
 ---
 
@@ -64,8 +64,10 @@ Coordinate math (Retina, verify once per machine):
 - Click coordinates in **screen points** = `raw_px / 2`
   = `read_px × scale / 2` ≈ `read_px / 1.284`.
 - `sips --cropOffset` takes **raw pixels**, not displayed pixels.
-- Only the address-bar click point (~`700 123` for a maximized Firefox) has
-  proven reliable; tab-strip coordinates do not.
+- Do not reuse another session's browser coordinates: the VM may foreground
+  Chrome even if Firefox was used before. Chrome's omnibox sits lower than
+  Firefox's address bar (one full-screen session: omnibox at screen
+  ≈`756 168`, tab strip at screen y ≈`89`); calibrate from a fresh screenshot.
 
 ## Address-bar navigation (the core recipe)
 
@@ -92,6 +94,32 @@ Pitfalls learned the hard way:
 - If OCR shows the new URL merged into old text, the bar had an active cursor:
   press Escape, click the bar again, clear more aggressively.
 - After navigation, wait 5–8 s and always verify with OCR before further input.
+- Chrome: typing a long URL then Return often selects the first "Google 搜索"
+  autocomplete row instead of navigating. Do not fight the dropdown — click an
+  already-loaded tab instead (e.g. the second tab at screen ≈`369 89`) and keep
+  reading there.
+- Chrome: Cmd+F can raise a native "Save As" dialog (seen with a
+  `view-source_chrome…` filename). Escape does not close it; click Cancel at a
+  calibrated point (one session: read `897 456` → screen `678 515`).
+- Paging keys need page focus: click a blank area (e.g. `1200 500`) first,
+  otherwise PageUp/PageDown go nowhere.
+
+## Reading long raw files (GitLab raw views)
+
+- Find the real path with the tree API first: modules are often nested deeper
+  than the logical name (e.g. `migu-audit-human/audit-human-common/
+  audit-human-common-core/...`). A raw 404 usually means wrong path, not auth.
+- Raw endpoint: `/api/v4/projects/<id>/repository/files/<urlencoded-path>/raw`
+  — do **not** append `ref=master` on this GitLab: some projects answer
+  "invalid revision" with `ref`, while the parameterless call reads master.
+- Blob search: `/api/v4/projects/<id>/search?scope=blobs&search=<kw>` with
+  `per_page=50&nc=<n>`; an empty `[]` is itself evidence (e.g. "this repo has
+  no such producer").
+- Scrolling a long raw page: click a blank area first to focus the page, then
+  PageDown (121) ≈ one viewport (~55 lines), PageUp (116), End (119) jumps to
+  the file tail. Screenshot + crop the top ~340 raw px to drop browser chrome.
+  If a method is "missing", scan the tail as well — helper methods often live
+  at the end of the file.
 
 ## Key codes (CGKeyCode)
 

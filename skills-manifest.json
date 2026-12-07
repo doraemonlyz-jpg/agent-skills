@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "skills": [
+    {
+      "name": "coding-standards",
+      "path": "skills/coding-standards",
+      "version": "1.0.0",
+      "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "citrix-vdi-ops",
+      "path": "skills/citrix-vdi-ops",
+      "version": "1.1.0",
+      "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "context-handoff",
+      "path": "skills/context-handoff",
+      "version": "1.1.1",
+      "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "gated-delivery-workflow",
+      "path": "skills/gated-delivery-workflow",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "interview-me",
+      "path": "skills/interview-me",
+      "version": "1.0.0",
+      "targets": [
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "project-engineering-standards-bootstrap",
+      "path": "skills/project-engineering-standards-bootstrap",
+      "version": "1.0.0",
+      "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "technical-solution-workflow",
+      "path": "skills/technical-solution-workflow",
+      "version": "1.3.0",
+      "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "mystockagent-delivery-workflow",
+      "path": "project-skills/mystockagent-delivery-workflow",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "project",
+      "dependencies": [
+        "gated-delivery-workflow>=1.0.0"
+      ]
+    }
+  ]
+}
