@@ -1,0 +1,13 @@
+interface:
+  display_name: Word 排版 · 灰蓝咨询风与麦肯锡极简风
+  short_description: 用灰蓝咨询风或麦肯锡极简风制作 Word 文档，未指定风格时先询问。
+  default_prompt: 请用 $word-report-styles 制作 Word 文档，若我没指定风格，请先让我选 A 或 B，等我确认后再写。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

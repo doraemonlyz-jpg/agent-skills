@@ -77,6 +77,17 @@
       "dependencies": []
     },
     {
+      "name": "word-report-styles",
+      "path": "skills/word-report-styles",
+      "version": "1.0.0",
+      "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
       "name": "mystockagent-delivery-workflow",
       "path": "project-skills/mystockagent-delivery-workflow",
       "version": "1.0.0",
