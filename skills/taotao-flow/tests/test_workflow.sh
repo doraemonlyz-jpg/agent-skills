@@ -70,6 +70,19 @@ check ".gitignore 含 .taotao/" "grep -qx '.taotao/' .gitignore"
 mkrepo "$T/p2" rpc; bash "$FLOW/scripts/init-project.sh" . >/dev/null
 check "grpc 依赖 → backend-go-rpc" "grep -q 'type: backend-go-rpc' workflow.config.yaml && grep -q 'samber:golang-grpc' workflow.config.yaml"
 
+echo "== S1b Codex init"
+git init -q "$T/codex" && cd "$T/codex" || exit 1
+git config --local core.hooksPath .git/hooks || exit 1
+printf 'module example.com/codex\n\ngo 1.22\n' > go.mod
+check "Codex 可显式跳过 hooks" 'bash "$FLOW/scripts/init-project.sh" . --codex --no-hooks && grep -q taotao-flow:start AGENTS.md && [ ! -e .git/hooks/pre-push ]'
+check "Codex 默认保留 Git 推送门禁" 'bash "$FLOW/scripts/init-project.sh" . --codex && [ -x .git/hooks/pre-push ] && cmp -s .git/hooks/pre-push "$FLOW/git-hooks/pre-push"'
+check "Codex 不创建 Claude 配置，重复初始化只保留一个规则块" '[ ! -e CLAUDE.md ] && [ ! -e .claude ] && [ "$(grep -c taotao-flow:start AGENTS.md)" -eq 1 ]'
+mkdir -p .claude
+echo custom > CLAUDE.md
+echo '{}' > .claude/settings.json
+echo other > .git/hooks/pre-push
+check "Codex 保留已有 Claude 配置和第三方 pre-push" 'bash "$FLOW/scripts/init-project.sh" --codex . && [ "$(cat CLAUDE.md)" = custom ] && [ "$(cat .claude/settings.json)" = "{}" ] && [ "$(cat .git/hooks/pre-push)" = other ]'
+
 echo "== S2 go-map / detect"
 cd "$T/p1"
 python3 "$FLOW/scripts/go-map.py" . >/dev/null

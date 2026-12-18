@@ -2,7 +2,7 @@
 name: taotao-flow
 description: 涛涛的 Go 后端 AI 研发流水线编排器：PRD → 需求分析(ARD) → 技术设计 → 开发计划 → 测试方案 → 子 agent 逐任务编码 → CR → 提交门禁 → 归档沉淀 → 效率评测，每个阶段落盘前停下等人确认，带硬阻断/软警告门禁，串起 superpowers、samber Go skills、gopls MCP、Humanizer-zh 等第三方工具链。凡是用户输入 tt:init / tt:map / tt:ard / tt:design / tt:plan / tt:test / tt:impl / tt:cr / tt:fix / tt:mock / tt:sync / tt:archive / tt:exp / tt:eval（含 /tt:xxx、/prompts:tt-xxx 形式），或说"按流程走这个需求""出个 ARD/技术方案/开发计划""按 Plan 开始写代码""提交前 CR 一下""归档这个需求""看看这个需求 AI 帮了多少"时，都应使用本 skill。普通问答、改个变量名这类小事不要触发。
 metadata:
-  version: 2.2.0
+  version: 2.3.0
   short-description: Go 后端 AI 研发流水线编排（tt:* 命令）
 ---
 
@@ -34,7 +34,7 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 
 | 命令 | 做什么 |
 |---|---|
-| `tt:init` | 落地 docs/ 骨架、配置、规则块、Claude Code hooks，检测项目类型 |
+| `tt:init [--no-hooks]` | 检测项目类型，创建 docs/ 骨架、配置和规则块，默认安装 Git 推送门禁 |
 | `tt:map [--update]` | `go list` 生成包依赖/hubs/路由候选，配合 gopls MCP 做语义查询 |
 | `tt:ard` | 需求分析：PRD 输入（Notion/文件/URL/粘贴）→ 影响域 → 澄清 → 出稿确认 → 落盘 |
 | `tt:design` | 技术设计，落盘后过接口四要素硬门禁 |
@@ -137,4 +137,6 @@ docs/
 ## Claude Code 与 Codex 的差异
 
 - **Claude Code**：`tt:init` 会在项目 `.claude/settings.json` 注册两个 hook：写入 ARD/Design 后自动提醒跑对应检查；执行 `git push`、`gh pr create`、主干上 `git commit`/`git merge` 前自动跑提交门禁，不通过直接拦下，警告弹给用户确认。另有 git 原生 pre-push hook 兜底。斜杠命令 `/tt:<name>`。
-- **Codex**：没有 Claude Code 那样的工具调用 hook，但 `tt:init` 安装的 git 原生 pre-push hook 同样生效——推送时 git 会跑提交门禁。其余阶段门禁靠 AGENTS.md 规则块约束。提示词命令 `/prompts:tt-<name>`。子 agent 不可用时 tt:impl 自动降级为内联执行。
+- **Codex** 下执行 `tt:init` 时默认给初始化脚本传入 `--codex`。规则块只写入 `AGENTS.md`，不创建或修改 `CLAUDE.md`、`.claude/settings.json`。Git 原生 pre-push hook 仍按既有规则安装，其余阶段门禁由 `AGENTS.md` 约束。子 agent 不可用时 `tt:impl` 自动降级为内联执行。
+
+两个环境都支持 `tt:init --no-hooks`。此选项会跳过所有 hook 的安装和更新，包括 Git pre-push，并保留已有 hook。

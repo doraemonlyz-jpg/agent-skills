@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
-# taotao-flow: 在 Go 项目中落地 docs 骨架、配置、规则块与 Claude Code hooks。
+# taotao-flow: 在 Go 项目中落地 docs 骨架、配置、规则块与 hooks。
 # 可重复运行：项目层文件只在不存在时创建，永不覆盖；规则块与 hooks 按标记幂等更新。
-# 用法: init-project.sh [PROJECT_ROOT] [--no-hooks]
+# 用法: init-project.sh [PROJECT_ROOT] [--codex] [--no-hooks]
+# --codex 跳过 Claude 配置，保留 Git pre-push。--no-hooks 跳过所有 hook 安装。
 set -eo pipefail  # 不用 -u：macOS 自带 bash 3.2 对空数组展开会误报
 
 FLOW_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-NO_HOOKS=0; ARG_ROOT=""
-for a in "$@"; do case "$a" in --no-hooks) NO_HOOKS=1 ;; *) ARG_ROOT="$a" ;; esac; done
+CODEX_ONLY=0; NO_HOOKS=0; ARG_ROOT=""
+for a in "$@"; do
+  case "$a" in
+    --codex) CODEX_ONLY=1 ;;
+    --no-hooks) NO_HOOKS=1 ;;
+    *) ARG_ROOT="$a" ;;
+  esac
+done
 PROJECT_ROOT="${ARG_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)}"
 PROJECT_ROOT="$(cd "$PROJECT_ROOT" && pwd -P)"
 TPL="$FLOW_ROOT/templates"
@@ -83,10 +90,12 @@ open(path, "w", encoding="utf-8").write(text)
 print(action)
 PY
 }
-for f in CLAUDE.md AGENTS.md; do created+=("$f（规则块 $(inject_block "$PROJECT_ROOT/$f")）"); done
+rule_files=(CLAUDE.md AGENTS.md)
+if [ "$CODEX_ONLY" -eq 1 ]; then rule_files=(AGENTS.md); fi
+for f in "${rule_files[@]}"; do created+=("$f（规则块 $(inject_block "$PROJECT_ROOT/$f")）"); done
 
 # Claude Code hooks：合并进 .claude/settings.json（带 taotao-flow 标记，幂等）
-if [ $NO_HOOKS -eq 0 ]; then
+if [ "$CODEX_ONLY" -eq 0 ] && [ "$NO_HOOKS" -eq 0 ]; then
   mkdir -p "$PROJECT_ROOT/.claude"
   act="$(python3 - "$PROJECT_ROOT/.claude/settings.json" <<'PY'
 import json, os, sys

@@ -4,6 +4,12 @@
 
 ---
 
+## 2.3.0 — 2026-12-18 — Codex 初始化保留 Git 推送门禁
+
+- 在 Codex 中执行 `tt:init` 默认传入 `--codex`。规则块只写入 `AGENTS.md`，不创建或改动 `CLAUDE.md` 和 `.claude/settings.json`。
+- 默认保留 Git pre-push 门禁，已有第三方钩子不会被覆盖。可以同时传入 `--no-hooks` 跳过所有钩子的安装和更新。脚本原有双端默认行为保持不变。
+- 新增四项隔离回归测试，覆盖参数组合、门禁安装、重复初始化和已有配置保护。
+
 ## 2.2.0 — 2026-11-10 — 逐任务测试证据
 
 - 新增 `scripts/tdd-evidence.py`：实际运行 `go test` 后按任务记录证据到 `tdd-evidence.jsonl`（追加写、哈希链）。

@@ -1,4 +1,4 @@
-# tt:init — 在当前 Go 项目落地流水线
+# tt:init [--no-hooks] — 在当前 Go 项目落地流水线
 
 可重复运行：项目层文件只在不存在时创建，永不覆盖；规则块和 hooks 按标记幂等更新。
 
@@ -9,17 +9,20 @@
 
 ## Step 2 — 运行初始化脚本
 
-```bash
-bash "$FLOW_ROOT/scripts/init-project.sh" "$PROJECT_ROOT"      # Codex 或不想要 hooks 时加 --no-hooks
-```
+按当前宿主选择一条命令执行。
+
+- Codex 默认执行 `bash "$FLOW_ROOT/scripts/init-project.sh" "$PROJECT_ROOT" --codex`。
+- Claude Code 默认执行 `bash "$FLOW_ROOT/scripts/init-project.sh" "$PROJECT_ROOT"`。
+
+只有用户明确要求跳过所有 hook 安装时才追加 `--no-hooks`。Codex 下保留 `--codex`，两个参数可以同时使用。`--no-hooks` 也会跳过 Git 推送门禁的安装和更新，已有 hook 保持原样。
 
 | 动作 | 已存在时 |
 |---|---|
 | 创建 `docs/{features/{active,completed},knowledge/experiences,rules,eval}` | 跳过 |
 | 复制 rules 与 knowledge 模板 | 不覆盖 |
 | 按 `project-types.yaml` 检测类型（含 grpc/kitex/thrift → `backend-go-rpc`），生成 `workflow.config.yaml` | 不覆盖 |
-| `CLAUDE.md`、`AGENTS.md` 写入规则块 | 只替换标记之间 |
-| `.claude/settings.json` 注册 PostToolUse（写 ARD/Design 提醒门禁、.go 自动 gofmt）与 PreToolUse（git push/主干 commit 跑提交门禁）hook | 合并，不动其他配置 |
+| 写入 `AGENTS.md` 规则块，未指定 `--codex` 时也写入 `CLAUDE.md` | 只替换标记之间 |
+| 仅双端模式在 `.claude/settings.json` 注册 PostToolUse（写 ARD/Design 提醒门禁、.go 自动 gofmt）与 PreToolUse（git push/主干 commit 跑提交门禁）hook | 合并，不动其他配置 |
 | 安装 git 原生 pre-push hook（`.git/hooks/pre-push`，复用提交门禁；Codex/IDE/终端推送都生效） | 已有我们的 → 更新；已有别人的 → 不覆盖，提示手动接入 |
 | `.gitignore` 加 `.taotao/` | 已有则跳过 |
 

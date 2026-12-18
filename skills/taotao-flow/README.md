@@ -37,7 +37,7 @@ setup/install-taotao.sh --setup-mcp  # 可选：注册 gopls MCP 与 Notion MCP
 ## 用法
 
 ```
-tt:init                      # 每个项目一次：docs/ 骨架、workflow.config.yaml、规则块、Claude Code hooks
+tt:init                      # 每个项目一次，生成项目骨架、配置、规则块并安装 Git 推送门禁
 tt:map                       # 知识索引
 tt:ard <Notion 链接 | 文件路径 | URL | 需求描述>
 tt:design → tt:plan → tt:test → tt:impl → tt:cr
@@ -45,11 +45,15 @@ tt:design → tt:plan → tt:test → tt:impl → tt:cr
 tt:archive <需求名> → tt:eval
 ```
 
-Claude Code：`/tt:ard`；Codex：`/prompts:tt-ard`；两边也都可以直接打 `tt:ard`。
+两边都可以直接输入 `tt:ard`。Claude Code 也支持 `/tt:ard`。已安装兼容提示词的 Codex 环境可用 `/prompts:tt-ard`。
+
+在 Codex 里输入 `tt:init`，默认调用 `scripts/init-project.sh "$PROJECT_ROOT" --codex`。规则块只写入 `AGENTS.md`，保留已有的 Claude 配置，也不会新建 `CLAUDE.md` 或 `.claude/settings.json`。直接运行脚本且不带 `--codex` 时，仍按双端模式初始化。
+
+两种模式默认都在 Git 仓库安装原生 pre-push 门禁，遇到已有的第三方钩子会保留并提示手动接入。显式传入 `--no-hooks` 可跳过所有钩子的安装和更新，包括 Git pre-push。该选项可与 `--codex` 同用。
 
 | 命令 | 说明 |
 |---|---|
-| `tt:init` | 落地骨架、检测项目类型（HTTP / RPC）、注册 Claude Code hooks 与 git pre-push hook；可重复执行，不覆盖已有文件 |
+| `tt:init [--no-hooks]` | 检测项目类型（HTTP / RPC），创建项目骨架，按宿主配置规则与钩子，支持重复初始化 |
 | `tt:map [--update]` | `go list` 生成包依赖、hubs、路由候选；gopls MCP 校正 |
 | `tt:ard` | PRD 输入 → 就绪清单 → 影响域 → 澄清（brainstorming）→ 出稿确认 → 落盘 |
 | `tt:design` | 技术设计；契约切片产出 OpenAPI/proto diff；接口四要素硬门禁 |
@@ -90,7 +94,7 @@ superpowers **不全局暴露**：它的 `using-superpowers` / `brainstorming` �
 skills/taotao-flow/        编排：SKILL.md · commands/ · hooks/ · claude-hooks/ · git-hooks/ · templates/ · scripts/
   deps.lock.json           第三方 skill 锁定清单（仓库 + commit）、插件、MCP、工具
   scripts/fetch-deps.sh    按锁定版本拉取（支持镜像与离线目录）；bump-deps.sh 升级锁定版本
-  tests/test_workflow.sh   自测（83 项，覆盖门禁各绕过/漏判场景）
+  tests/test_workflow.sh   自测（覆盖双端与 Codex 初始化、门禁各绕过/漏判场景）
 skills/taotao-prd/  taotao-clarify/  taotao-go-standards/  taotao-review/  taotao-tdd/
 skills/taotao-debug/  taotao-impact/  taotao-mock/  taotao-humanize/  taotao-contract/
 setup/install-taotao.sh    安装 / 卸载（只处理 taotao-*）
