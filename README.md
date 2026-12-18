@@ -4,12 +4,28 @@ Reusable engineering skills and explicitly separated project-specific skills.
 
 [中文使用手册 · 27 个技能的用途、触发方式和示例](docs/codex-skills-guide.zh-CN.md)
 
+## 换机一键安装 27 个 Codex 技能
+
+准备好 Git 和 Python 3.11 或更高版本。已有仓库时，在仓库根目录只运行最后一行。
+
+```bash
+git clone https://github.com/doraemonlyz-jpg/agent-skills.git
+cd agent-skills
+python3 scripts/install_codex.py
+```
+
+克隆后安装只用 Python 标准库，无需联网。新机器会在 `~/.codex/skills/` 安装 10 个通用技能、11 个 `taotao-*` 技能和 [6 个完整快照](bundled/README.md)。安装状态记录在 `~/.local/share/agent-skills/`。安装器不写入 `~/.agents/`、`~/.claude/` 或 `config.toml`，不安装其余 14 个旧入口。
+
+- **预览**　加 `--dry-run` 只看计划。用 `--home <dir>` 指定测试用的用户主目录。
+- **升级**　在仓库根目录运行 `SKILLCTL_MANAGED_UPDATE=1 git pull --ff-only` 跳过旧版自动同步，再运行 `python3 scripts/install_codex.py`。仅复用清单中原本位于 `~/.agents/skills/` 的 5 项相同副本。发现其他同名副本、链接冲突或本地修改时会在安装前停止。详见[升级与冲突处理](docs/codex-skills-guide.zh-CN.md#安装范围与核对)。
+- **运行依赖**　Archify 需要 Node.js 18 或更高版本，浏览器检查另需 Chrome。若需 Go 工具链的额外参考资料，可单独联网执行 `bash skills/taotao-flow/scripts/fetch-deps.sh`。
+
 ## Codex personal profile
 
 The [Codex review](docs/codex-skill-review.md) explains the responsibilities and
 migration choices for 41 personal entries. The optional
-[codex-profile.json](codex-profile.json) records external sources, fingerprints
-and replacements without distributing their contents. To check this profile
+[codex-profile.json](codex-profile.json) records source paths, fingerprints
+and replacements. To check this profile
 with Python 3.11 or newer, run `python3 scripts/codex_profile.py`. To print
 its machine-specific Codex exclusions, add `--show-exclusions`. Both commands
 are read-only. The profile does not change shared skills, other clients or
@@ -41,8 +57,10 @@ Trail of Bits), fetched into `~/.taotao/vendor` rather than vendored here.
 - `taotao-prd`, `taotao-clarify`, `taotao-go-standards`, `taotao-review`, `taotao-tdd`, `taotao-debug`, `taotao-impact`,
   `taotao-mock`, `taotao-humanize`, `taotao-contract`: stage adapters it loads.
 
-The multi-client installer `setup/install-taotao.sh` also writes Claude and shared directories. For Codex alone, follow the [profile instructions](docs/codex-skill-review.md). It links `taotao-*`, fetches pinned dependencies
-and generates commands for Claude Code and Codex. These skills are excluded from `skills-manifest.json`.
+The Codex installer above includes all 11 `taotao-*` skills. The separate
+multi-client installer `setup/install-taotao.sh` links them, writes Claude and
+shared directories, fetches pinned dependencies and generates commands for
+Claude Code and Codex. These skills are excluded from `skills-manifest.json`.
 Choose either this pipeline or the delivery chain below per feature. Both can use `coding-standards`.
 
 ## Vendored Skills
@@ -101,10 +119,10 @@ python3 scripts/skillctl.py verify
 python3 tests/test_inventory.py
 ```
 
-For a Codex-only setup, install the user skills in the manifest with
-`python3 scripts/skillctl.py install --target codex`. Check them with
-`python3 scripts/skillctl.py status --target codex`. The Go toolchain is
-managed separately. In Codex, `$taotao-flow tt:init` uses the `--codex` option
+For just the 10 Codex user skills in the manifest, use
+`python3 scripts/skillctl.py install --target codex` and check them with
+`python3 scripts/skillctl.py status --target codex`. Skip this step if you
+used `install_codex.py` for all 27. In Codex, `$taotao-flow tt:init` uses the `--codex` option
 to keep the Git pre-push check and skip Claude files.
 
 Inspect local installations and optionally compare the Git remote.
@@ -162,7 +180,7 @@ See `evals/README.md`.
 
 `setup/release.py` 从最后一次提交的 `skills/` 读取全部技能，包含 `taotao-*`，排除 `project-skills/`。
 发布前先核对清单、技能版本和对应的更新记录，再运行各技能 `scripts/` 下的测试。通过后同步到已有的 Codex 和 SmartWork 技能目录，再生成 `dist/agent-skills.plugin`。
-Codex 同步会跳过清单中未支持 Codex 的技能，保留独立管理的 `taotao-*` 系列。同步时不读取个人安装记录。请避免和 `skillctl.py` 同时管理同一个目录。
+Codex 同步会跳过清单中未支持 Codex 的技能，保留独立管理的 `taotao-*` 系列。同步时不读取个人安装记录。请避免和 `skillctl.py` 或 `install_codex.py` 同时管理同一个目录。
 
 **自动同步**　执行一次 `setup/release.py --install-hook`，在 main 分支提交或合并后自动执行上述流程。
 `skillctl.py update --apply` 会跳过这次自动同步。日常手动提交或合并仍会触发钩子。

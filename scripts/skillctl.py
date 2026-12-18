@@ -81,7 +81,7 @@ def ensure_within_repo(repo: Path, relative_path: str) -> Path:
     return resolved_path
 
 
-def parse_frontmatter(skill_file: Path) -> tuple[str, str]:
+def parse_frontmatter(skill_file: Path, *, require_version: bool = True) -> tuple[str, str]:
     try:
         text = skill_file.read_text(encoding="utf-8")
     except OSError as error:
@@ -109,7 +109,7 @@ def parse_frontmatter(skill_file: Path) -> tuple[str, str]:
             version = line.split(":", 1)[1].strip().strip("\"'")
     if not name:
         raise SkillctlError(f"missing frontmatter name in {skill_file}")
-    if not version:
+    if require_version and not version:
         raise SkillctlError(f"missing metadata.version in {skill_file}")
     return name, version
 
@@ -256,7 +256,8 @@ def load_manifest(repo: Path) -> list[SkillSpec]:
     return specs
 
 
-def tree_hash(root: Path) -> str:
+def tree_hash(root: Path, *, git_modes: bool = False) -> str:
+    """Hash a skill. For portable snapshots only, compare Git's executable bit."""
     if not path_exists(root):
         raise SkillctlError(f"cannot hash missing path: {root}")
     if root.is_symlink():
@@ -282,7 +283,10 @@ def tree_hash(root: Path) -> str:
             relative = path.relative_to(root).as_posix()
             digest.update(relative.encode("utf-8"))
             digest.update(b"\0")
-            digest.update(f"{path.lstat().st_mode & 0o777:o}".encode("ascii"))
+            mode = path.lstat().st_mode & 0o777
+            if git_modes and not path.is_symlink():
+                mode = 0o755 if mode & 0o100 else 0o644
+            digest.update(f"{mode:o}".encode("ascii"))
             digest.update(b"\0")
             if path.is_symlink():
                 digest.update(b"link\0")

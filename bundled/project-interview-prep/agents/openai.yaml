@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Interview Prep"
+  short_description: "Turn codebases into STAR interview notes"
+  default_prompt: "Use $project-interview-prep to summarize this project into interview-ready architecture, tradeoffs, and STAR notes."

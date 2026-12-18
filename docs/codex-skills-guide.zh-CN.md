@@ -2,6 +2,8 @@
 
 本手册覆盖个人配置中启用的 **27 个技能**。先选你想拿到的结果，再复制对应的示例到 Codex 对话中。示例以虚构的订单取消功能为主，便于比较同一个问题在不同阶段的处理方式。
 
+**首次安装**　在仓库根目录用 Python 3.11 或更高版本运行 `python3 scripts/install_codex.py` 即可安装全部 27 个技能。参见[换机步骤](../README.md#换机一键安装-27-个-codex-技能)和[安装范围与核对](#安装范围与核对)。
+
 ## 使用导航
 
 | 我想做什么 | 从哪里开始 |
@@ -113,7 +115,7 @@ $taotao-humanize 润色下面这段技术周报，把进展、阻碍和需要协
 
 ### 08. `archify` 制作可交互的架构图
 
-把文字、Mermaid 或代码证据转成独立 HTML 图，支持架构图、流程图、时序图、数据流图和状态图。需要本机安装对应工具及可用的 Node.js。
+把文字、Mermaid 或代码证据转成独立 HTML 图，支持架构图、流程图、时序图、数据流图和状态图。运行需要 Node.js 18 或更高版本，浏览器检查另需 Chrome。
 
 **触发方式**　交互式架构图、画调用时序、把 Mermaid 转成 HTML。
 
@@ -378,11 +380,21 @@ $production-readiness 请评审这次订单状态字段迁移能否灰度。
 
 ## 安装范围与核对
 
-这份个人配置启用了 21 个仓库内技能和 6 个外部技能。仓库内的 10 个通用技能由[安装清单](../skills-manifest.json)管理，另有 11 个 `taotao-*` 技能由 [Go 工具链](../skills/taotao-flow/README.md)管理，其中包含可独立使用的中文润色和 PRD 整理。
+仓库包含全部 27 个技能的安装文件。10 个通用技能来自[安装清单](../skills-manifest.json)，11 个 `taotao-*` 技能来自 [Go 工具链](../skills/taotao-flow/README.md)。其余 6 个以[完整快照](../bundled/README.md)随仓库分发，包括 `archify`、`change-delivery`、`production-readiness`、`project-interview-prep`、`requirements-gate`、`technical-design-review`。
 
-6 个外部技能是 `archify`、`change-delivery`、`production-readiness`、`project-interview-prep`、`requirements-gate`、`technical-design-review`。[个人配置清单](../codex-profile.json)记录了它们的来源、文件指纹和启用策略。换机时需另外恢复这些技能，克隆仓库只能获得仓库内的原文。
+在仓库根目录执行安装命令。克隆后只需 Python 标准库，安装过程不联网。新机器默认装到 `~/.codex/skills/`，不需要再运行 `skillctl.py install` 或多客户端安装脚本。
 
-在仓库根目录使用 Python 3.11 或更高版本运行以下只读检查，核对已安装文件和启停设置。结果显示 `Discrepancies 0` 表示与个人配置相符。这项检查只核对安装和配置，外部工具是否可用仍需单独检查。
+```bash
+python3 scripts/install_codex.py
+```
+
+- **预览与试装**　加 `--dry-run` 只看计划。加 `--home <dir>` 将指定目录当作用户主目录，技能会装到该目录下的 `.codex/skills/`。
+- **已有安装**　若原先的 `archify`、`change-delivery`、`production-readiness`、`requirements-gate` 或 `technical-design-review` 已在 `~/.agents/skills/` 且与快照一致，安装器会直接复用。其他同名共享副本或链接需先核对。安装记录和升级备份放在 `~/.local/share/agent-skills/`。安装器不写入 `~/.agents/`、`~/.claude/` 或 `config.toml`，也不安装、删除或停用其余 14 个旧入口。旧机器需要排除这些入口时，参见[管理与复查](codex-skill-review.md#管理与复查)。
+- **升级**　运行 `SKILLCTL_MANAGED_UPDATE=1 git pull --ff-only` 后重新执行安装命令。该环境变量让旧版发布钩子跳过额外同步。本脚本或 `skillctl.py` 管理且本地未改动的副本可以更新。
+- **冲突**　安装器发现同名冲突或本地修改会在写入前报告并停止。先备份并核对差异。未受上述工具管理的旧副本若与仓库不同，确认其他客户端不再依赖后，将旧副本移出冲突路径再重试。
+- **额外参考资料**　Go 工具链如需锁定版本的第三方资料，可单独联网执行 `bash skills/taotao-flow/scripts/fetch-deps.sh`。
+
+可选的只读检查会核对已安装文件和启停设置。试装时请使用相同的 `--home <dir>`。结果显示 `Discrepancies 0` 表示与[个人配置清单](../codex-profile.json)相符，外部工具是否可用仍需单独检查。
 
 ```bash
 python3 scripts/codex_profile.py

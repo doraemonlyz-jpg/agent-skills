@@ -5,7 +5,8 @@
       "source": "github:tt-a1i/archify",
       "entry": ".agents/skills/archify/SKILL.md",
       "sha256": "451d610e7e7c78ae1c630106555dbaf3e2351d96b0e40fde5c8c9e768d8d27d8",
-      "action": "keep"
+      "action": "keep",
+      "bundle": "bundled/archify"
     },
     "architecture": {
       "source": "github:owainlewis/blueprint",
@@ -25,7 +26,8 @@
       "source": "local",
       "entry": ".agents/skills/change-delivery/SKILL.md",
       "sha256": "d445cc7aeea95a9f08007524afc23313e110d31f0f31a4f68f0e37bc82e8a511",
-      "action": "keep"
+      "action": "keep",
+      "bundle": "bundled/change-delivery"
     },
     "codex-issue-coordinator": {
       "source": "github:owainlewis/blueprint",
@@ -88,19 +90,22 @@
       "source": "local",
       "entry": ".agents/skills/production-readiness/SKILL.md",
       "sha256": "decaa3b1b345a55c2b372c6fbe0d8e71d94e903f86ea353ecb7a18a52a9f9b9d",
-      "action": "keep"
+      "action": "keep",
+      "bundle": "bundled/production-readiness"
     },
     "project-interview-prep": {
       "source": "local",
       "entry": ".codex/skills/project-interview-prep/SKILL.md",
       "sha256": "7d5f7e8926b125c9960ca52cd0a1612b72b90b4f9fb3d0103d957977ae68f15d",
-      "action": "keep"
+      "action": "keep",
+      "bundle": "bundled/project-interview-prep"
     },
     "requirements-gate": {
       "source": "local",
       "entry": ".agents/skills/requirements-gate/SKILL.md",
       "sha256": "bb1fe505168f03f98364c750c9c4d38ce498d3699d07d3c129c5b48e2335b7e7",
-      "action": "keep"
+      "action": "keep",
+      "bundle": "bundled/requirements-gate"
     },
     "review": {
       "source": "github:owainlewis/blueprint",
@@ -119,7 +124,8 @@
       "source": "local",
       "entry": ".agents/skills/technical-design-review/SKILL.md",
       "sha256": "fd3cc5841514766cabb651bc6182b5fc0f5dd54962d2d2b4fe1ea5fa5747b56d",
-      "action": "keep"
+      "action": "keep",
+      "bundle": "bundled/technical-design-review"
     },
     "test": {
       "source": "github:owainlewis/blueprint",

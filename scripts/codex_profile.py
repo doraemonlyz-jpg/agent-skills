@@ -8,7 +8,7 @@ import re
 import sys
 import tomllib
 
-from skillctl import load_manifest, tree_hash
+from skillctl import load_manifest, path_exists, tree_hash
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +38,8 @@ def inventory(repo):
                 or entry.parts[:2] not in ((".agents", "skills"), (".codex", "skills"))
                 or ".." in entry.parts or entry.parts[-2:] != (name, "SKILL.md")
                 or rule["action"] not in {"keep", "merge", "off"}
+                or ("bundle" in rule and (rule["action"] != "keep"
+                                          or rule["bundle"] != f"bundled/{name}"))
                 or not re.fullmatch(r"[a-f0-9]{64}", rule["sha256"])):
             raise ValueError(f"invalid entry for {name}")
         entries[name] = rule
@@ -47,8 +49,18 @@ def inventory(repo):
     return entries
 
 
+def entry_for(home, rule):
+    """Prefer a private install. A matching legacy shared entry can stay in place."""
+    original = home / rule["entry"]
+    if "bundle" in rule:
+        private = home / ".codex/skills" / original.parent.name / "SKILL.md"
+        if path_exists(private.parent):
+            return private
+    return original
+
+
 def path_for(home, rule):
-    return (home / rule["entry"]).resolve()
+    return entry_for(home, rule).resolve()
 
 
 def exclusions(home, entries):
@@ -84,13 +96,13 @@ def audit(home, entries, config):
     known = set()
     for name, rule in sorted(entries.items()):
         path = path_for(home, rule)
-        known.add(home / rule["entry"])
+        known.add(entry_for(home, rule))
         expected = rule["action"] == "keep"
         if not path.is_file():
             if expected:
                 yield f"MISSING {name}"
             continue
-        if tree_hash(path.parent) != rule["sha256"]:
+        if tree_hash(path.parent, git_modes="bundle" in rule) != rule["sha256"]:
             yield f"CHANGED {name}"
         if overrides.get(path, True) != expected:
             yield f"ENABLE {name}" if expected else f"DISABLE {name}"
