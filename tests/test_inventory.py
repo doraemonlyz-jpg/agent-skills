@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unittest
@@ -22,6 +23,18 @@ class InventoryTests(unittest.TestCase):
         }
         actual = {(entry["path"], entry["scope"]) for entry in manifest["skills"]}
         self.assertSetEqual(expected, actual)
+
+    def test_releasable_skills_have_a_matching_changelog(self):
+        manifest = json.loads((ROOT / "skills-manifest.json").read_text(encoding="utf-8"))
+        for entry in manifest["skills"]:
+            # The release CLI tags user skills only.
+            if entry["scope"] != "user":
+                continue
+            with self.subTest(skill=entry["name"]):
+                changelog = ROOT / entry["path"] / "CHANGELOG.md"
+                self.assertTrue(changelog.is_file(), str(changelog))
+                version = re.escape(entry["version"])
+                self.assertRegex(changelog.read_text(encoding="utf-8"), rf"(?m)^##\s+{version}(?:\s|$)")
 
     def test_repository_manifest_passes_verification(self):
         result = subprocess.run(

@@ -75,7 +75,7 @@ It reads the working tree and uses only the Python standard library. Choose one
 manager per destination. The separate `setup/release.py` sync can overwrite
 managed copies without consulting their install state.
 
-Check manifest metadata and verify that all managed skills are listed.
+Check manifest coverage, metadata and version entries in user skill changelogs.
 
 ```bash
 python3 scripts/skillctl.py verify
@@ -136,7 +136,7 @@ See `evals/README.md`.
 ## Release
 
 `setup/release.py` 从最后一次提交的 `skills/` 读取全部技能，包含 `taotao-*`，排除 `project-skills/`。
-发布前先核对清单与各技能的版本，再运行各技能 `scripts/` 下的测试。通过后同步到已有的 Codex 和 SmartWork 技能目录，再生成 `dist/agent-skills.plugin`。
+发布前先核对清单、技能版本和对应的更新记录，再运行各技能 `scripts/` 下的测试。通过后同步到已有的 Codex 和 SmartWork 技能目录，再生成 `dist/agent-skills.plugin`。
 同步范围由发布脚本决定，不参考个人安装记录。请避免和 `skillctl.py` 同时管理同一个目录。
 
 **自动同步**　执行一次 `setup/release.py --install-hook`，在 main 分支提交或合并后自动执行上述流程。
