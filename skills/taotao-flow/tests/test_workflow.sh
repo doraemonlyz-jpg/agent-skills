@@ -97,7 +97,7 @@ git add -A && $G commit -qm docs
 git init -q --bare "$T/remote.git" && git remote add origin "$T/remote.git" && git push -q origin master 2>/dev/null
 git checkout -qb feature/x
 V() { bash "$FLOW/scripts/commit-gate.sh" . | python3 -c 'import json,sys;print(json.load(sys.stdin)["verdict"])'; }
-hook() { printf '%s' "$1" | python3 -c 'import json,sys;print(json.dumps({"tool_input":{"command":sys.stdin.read()},"cwd":sys.argv[1]}))' "$PWD" | bash "$FLOW/claude-hooks/pre-bash.sh" >/tmp/tt_hook_out 2>/dev/null; echo $?; }
+hook() { printf '%s' "$1" | python3 -c 'import json,sys;print(json.dumps({"tool_input":{"command":sys.stdin.read()},"cwd":sys.argv[1]}))' "$PWD" | bash "$FLOW/claude-hooks/pre-bash.sh" >"$T/tt_hook_out" 2>/dev/null; echo $?; }
 crs() { # result [branch] [extra-json]
   mkdir -p .taotao; echo "{\"result\":\"$1\",\"branch\":\"${2:-$(git branch --show-current)}\",\"headCommit\":\"$(git rev-parse --short HEAD)\",\"commitReady\":${4:-true},\"files\":[]${3:-}}" > .taotao/cr-status.json; }
 okcheck() { bash "$FLOW/scripts/go-check.sh" . >/dev/null 2>&1; true; }
@@ -133,7 +133,7 @@ echo "{\"result\":\"pass\",\"headCommit\":\"$(git rev-parse --short HEAD)\",\"fi
 check "旧格式（缺 branch）不被采信" "[ \"\$(V)\" = block_no_cr ]"
 crs pass
 check "CR pass 但当前 HEAD 没跑扫描 → warn" "[ \"\$(V)\" = warn ]"
-check "P0-3 警告以 ask 弹给用户（不是 stderr）" "[ \"\$(hook 'git push')\" = 0 ] && grep -q '\"permissionDecision\": \"ask\"' /tmp/tt_hook_out"
+check "P0-3 警告以 ask 弹给用户（不是 stderr）" "[ \"\$(hook 'git push')\" = 0 ] && grep -q '\"permissionDecision\": \"ask\"' \"$T/tt_hook_out\""
 okcheck
 check "go-check 写入 last-check.json" "python3 -c \"import json;d=json.load(open('.taotao/last-check.json'));assert d['results']['build']=='pass' and d['results']['vet']=='pass'\""
 python3 -c "import json;p='.taotao/last-check.json';d=json.load(open(p));d['results'].update(gosec='pass',govulncheck='pass');json.dump(d,open(p,'w'))"
@@ -259,7 +259,7 @@ check "负例：未用 -run 限定 → 无效" "! $TE red --feature demo --task 
 printf 'package calc\n\nimport "testing"\n\nfunc TestPairA(t *testing.T) { t.Fatal("want 1, got 0") }\n\nfunc TestPairB(t *testing.T) { panic("boom") }\n' > calc/pair_test.go
 check "负例：目标测试之一按预期失败、另一个因 panic 失败 → 无效" "! $TE red --feature demo --task 9 --cmd \"go test ./calc -run '^TestPair'\" --expect 'want 1' && $TE show --feature demo --task 9 | grep -q '其他原因失败'"
 rm calc/pair_test.go
-sed -i 's/Sum(\[\]int{2}) != 3/Sum([]int{2}) != 2/' calc/sum_test.go   # 修好无关测试，后续用例干净
+sed -i.bak 's/Sum(\[\]int{2}) != 3/Sum([]int{2}) != 2/' calc/sum_test.go   # 修好无关测试，后续用例干净
 
 # Task 1：Bug 修复，先红后绿
 cat > calc/discount_test.go <<'EOF'
@@ -275,7 +275,7 @@ func TestDiscountAtThreshold(t *testing.T) {
 EOF
 check "Task 1 红灯有效（断言按预期失败）" "$TE red --feature demo --task 1 --cmd \"go test ./calc -run '^TestDiscountAtThreshold$'\" --expect 'Discount\\(10000\\) = 10000, want 9000'"
 check "Task 1 未改代码就记绿灯 → 拒绝" "! $TE green --feature demo --task 1"
-sed -i 's/cents > 10000/cents >= 10000/' calc/calc.go
+sed -i.bak 's/cents > 10000/cents >= 10000/' calc/calc.go
 check "Task 1 绿灯有效（同一命令通过）" "$TE green --feature demo --task 1"
 check "Task 1 → TDD 已验证" "[ \"\$(CK 1)\" = 'TDD 已验证|' ]"
 
@@ -313,7 +313,7 @@ check "Task 5 绿灯有效 → 已验证" "$TE green --feature demo --task 5 && 
 
 # 证据文件被手改 → 全部作废
 cp docs/features/active/demo/tdd-evidence.jsonl "$T/ev.bak"
-sed -i '1s/"exit_code": 1/"exit_code": 0/' docs/features/active/demo/tdd-evidence.jsonl
+sed -i.bak '1s/"exit_code": 1/"exit_code": 0/' docs/features/active/demo/tdd-evidence.jsonl
 check "证据被改动 → 哈希链损坏，全部未验证" "CK 1 | grep -q '被改动'"
 cp "$T/ev.bak" docs/features/active/demo/tdd-evidence.jsonl
 cd "$T/p1"
