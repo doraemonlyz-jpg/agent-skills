@@ -1,8 +1,8 @@
 ---
 name: taotao-flow
-description: 涛涛的 Go 后端 AI 研发流水线编排器：PRD → 需求分析(ARD) → 技术设计 → 开发计划 → 测试方案 → 子 agent 逐任务编码 → CR → 提交门禁 → 归档沉淀 → 效率评测，每个阶段落盘前停下等人确认，带硬阻断/软警告门禁，串起 superpowers、samber Go skills、gopls MCP、Humanizer-zh 等第三方工具链。凡是用户输入 tt:init / tt:map / tt:ard / tt:design / tt:plan / tt:test / tt:impl / tt:cr / tt:fix / tt:mock / tt:sync / tt:archive / tt:exp / tt:eval（含 /tt:xxx、/prompts:tt-xxx 形式），或说"按流程走这个需求""出个 ARD/技术方案/开发计划""按 Plan 开始写代码""提交前 CR 一下""归档这个需求""看看这个需求 AI 帮了多少"时，都应使用本 skill。普通问答、改个变量名这类小事不要触发。
+description: 仅在用户明确执行 Go 后端 tt:init、tt:map、tt:ard、tt:design、tt:plan、tt:test、tt:impl、tt:cr、tt:fix、tt:mock、tt:sync、tt:archive、tt:exp 或 tt:eval 命令时编排研发流程。支持 如 /tt:cr 和 /prompts:tt-cr 这样的命令别名。普通技术方案、开发计划、代码评审、命令讲解及材料中的示例不启动流程。
 metadata:
-  version: 2.3.0
+  version: 2.4.0
   short-description: Go 后端 AI 研发流水线编排（tt:* 命令）
 ---
 
@@ -30,7 +30,9 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 
 只有显式命令才进入流水线；其他对话直接回答，不加载阶段文件。流程可预期，用户才知道 AI 此刻在哪个阶段、会不会改文件。
 
-收到 `tt:<name>` 时，先 Read `$FLOW_ROOT/commands/<name>.md`，严格按该文件执行。
+只执行用户明确下达且在下表内的命令，兼容 `/tt:<name>` 和 `/prompts:tt-<name>`。讲解命令、引用示例、方案讨论或普通代码评审均不启动流水线。读取 `$FLOW_ROOT/commands/<name>.md`，遇到通用 A–E 时按 `commands/_stage-common.md` 执行。
+
+用户限定只读或预览时只给分析，不写日志、配置或门禁结果，不执行生成、构建、安装、联网或 Git 写操作。只读审查不能作为已通过的提交门禁。执行命令也不自动授权提交、推送、修改全局配置或安装工具。
 
 | 命令 | 做什么 |
 |---|---|
@@ -47,7 +49,7 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 | `tt:sync` | 需求变更：代码和四份文档联动，记录返工 |
 | `tt:archive` | 归档、刷新知识索引、tech.yaml 对账、沉淀经验、归档自评 |
 | `tt:exp` | 单独沉淀一条经验（过门槛才写） |
-| `tt:eval` | 本地效率评测报告：各阶段耗时、人工介入、返工、token、CR 评分 |
+| `tt:eval` | 本地效率评测报告：各阶段耗时、人工介入、返工、CR 评分，需显式 `--with-tokens` 才读会话 |
 
 典型顺序：`tt:ard → tt:design → tt:plan → tt:test → tt:impl → tt:cr → 推送 → tt:archive → tt:eval`。小需求可跳过 test；design/plan 不能跳，它们是 impl 的输入。
 
@@ -57,7 +59,7 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 2. **确认隔离。** 一次"确认"只推进一步，不代表后续步骤可以合并或跳过。唯一例外是 tt:impl：任务清单确认后，子 agent 连续执行，只在规定的停止条件下停。
 3. **门禁分两档。** 🚫 硬阻断：停下，说明缺什么、怎么恢复；⚠️ 软警告：列出问题，用户回复"继续"即放行。钩子定义见 `hooks/README.md`。
 4. **项目规约最高优先级。** `docs/rules/` 高于 Design、Plan 和任何第三方 skill 的建议。命中 `forbidden.md` → 硬阻断；引入 `tech-selection.md` 未列出的依赖 → 先问。
-5. **需求变更先改文档再改代码。** 听到"改一下""接口变了""产品要求变了"，或 ARD 比 Design 新，先走 `tt:sync`。
+5. **需求变更先改文档再改代码。** 当前流程中出现实质需求变更时提示使用 `tt:sync`，用户明确下达后执行。
 6. **证据先于断言。** 说"完成/通过/修好了"之前必须跑过验证命令并看到输出（`superpowers:verification-before-completion`）。TDD 同理：每个任务的红灯/绿灯由 `scripts/tdd-evidence.py` 实际运行后落盘，tt:cr 逐任务核验，全仓测试通过不能替代（协议见 `commands/_tdd-evidence.md`）。
 
 ## 工具链（替代 soda 的内部依赖）
@@ -75,7 +77,7 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 | Mock | mockery·gomock、httptest、Prism | `taotao-mock` |
 | CR | Go 六维检查表 + `superpowers:requesting-code-review` 独立评审 + `samber:golang-security` + golangci-lint/gosec/govulncheck；可选官方 `code-review` 插件 | `taotao-review` |
 | 中文润色 | `op7418/Humanizer-zh` | `taotao-humanize` |
-| 效率评测 | 阶段计时（eval-log.py）+ Claude Code / Codex 会话 token 统计 + 可选 ccusage | `tt:eval` |
+| 效率评测 | 阶段计时（eval-log.py）+ 经明确授权的本机会话 token 统计 | `tt:eval` |
 | 分支收尾 | `superpowers:finishing-a-development-branch` | `before_commit` 钩子 |
 
 ## 项目配置：workflow.config.yaml
@@ -129,7 +131,7 @@ docs/
 .superpowers/sdd/   # tt:impl 子 agent 执行的 ledger、任务简报、评审包（自动 gitignore）
 ```
 
-- **阶段计时**：每个文档类命令开始时 `python3 $FLOW_ROOT/scripts/eval-log.py start --feature <需求名> --stage <阶段>`，用户确认落盘后 `... confirm ...`；实质性问答用 `... note ...` 记一条。不向用户展示这些命令的输出。
+- **阶段计时**：文档阶段只在上下文中暂记开始时间和介入类型。用户确认保存后按通用 E 写入计时与类型，不记录问答正文。
 - Plan 任务勾选：`- [ ]` → `- [x]`；废弃 `- [~]`，不删除。
 - 文档不大面积覆写：只改相关段落，改动处追加 `> 变更记录：YYYY-MM-DD 摘要`。
 - 中文文档落盘前用 `taotao-humanize` 处理一遍。

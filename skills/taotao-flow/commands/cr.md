@@ -8,18 +8,24 @@
 | `tt:cr --recheck` | `recheck` | 复用上次范围，只复审上次有 BLOCKER 的文件 |
 | `tt:cr --pr` | `pr` | 已有 GitHub PR 时，额外提示可用官方 `code-review` 插件做 PR 级多 agent 评审 |
 
+仅在允许写记录时进入以下流程。用户要求只读时仅按 Step 1 确定范围，调用 taotao-review 静态审查并在对话中报告，不运行扫描、不生成文件、不写门禁结果。
+
 ## Step 0 — 开场
 
-`eval-log.py start --stage cr`（有需求目录时）；通用 B：默认 `[taotao-review]`。找不到就按 `taotao-review/references/go-checklist.md` 降级自检，报告标注「降级模式」。
+`eval-log.py start --stage cr`（有需求目录时）；通用 B：默认 `[taotao-review]`。缺失时若检查表 `taotao-review/references/go-checklist.md` 可读则用它自检，否则按正确性、健壮性、并发安全、安全、性能和可维护性逐项检查，注明「降级模式」。
 
 ## Step 1 — 范围
 
 ```bash
 # 优先本地主干（tt:impl 可能先把文档提交到本地主干再开分支），其次远端
 BASE=$(git merge-base HEAD master 2>/dev/null || git merge-base HEAD main 2>/dev/null || git merge-base HEAD origin/master 2>/dev/null || git merge-base HEAD origin/main)
-git diff --name-status "$BASE"...HEAD; git diff --name-status   # 未提交改动一并纳入
+git diff --name-status "$BASE"...HEAD
+git diff --cached --name-status
+git diff --name-status
+git ls-files --others --exclude-standard
 ```
 
+- 默认取上述四组文件并集，分别核对已提交、暂存、未暂存差异及未跟踪文件正文。若主干不可用，注明基线缺失并检查本地三组，不宣称分支无改动。用户限定提交或 PR 时只检查对应范围，不用其他工作区结果替代。
 - 保留 `.go`、`go.mod/go.sum`、`*.sql`、契约文件（`*.proto` / `*.thrift` / `openapi*.yaml`）、配置；`_test.go` 单独分组；生成代码（`Code generated … DO NOT EDIT.`）跳过。
 - 范围为空 → 「当前分支无改动，CR 结束」。
 - `recheck` → 用上次 `cr-status.json` 中 BLOCKER 的文件。
@@ -73,12 +79,12 @@ inputSlot 的 `cr.md` 存在时一并执行（taotao-contract：契约破坏性�
 ## Step 5 — BLOCKER 处理
 
 - **有 BLOCKER** → 🚫 列出每条及修复建议，写 cr-status.json（`result: fail`），提示修复后 `tt:cr --recheck`，不进入后续步骤。
-- **无 BLOCKER 有 WARN**（非 fast）→ ⚠️ 列出，用户回复「确认」后继续。用户对评审意见的实质反馈（"忽略 X""Y 不是问题，因为…"）按通用 D 记录；评审意见不对时可以有理有据地反驳（`superpowers:receiving-code-review` 的态度：技术上核实，不盲从）。
+- **无 BLOCKER 有 WARN**（非 fast）→ ⚠️ 列出，用户回复「确认」后继续。用户对评审意见的实质反馈按通用 D 暂记类型，写入 CR 结果时仅补记类型；评审意见不对时可以有理有据地反驳（`superpowers:receiving-code-review` 的态度：技术上核实，不盲从）。
 - **都没有** → 继续。
 
 ## Step 6 — 落盘 cr-status.json
 
-写入 `docs/features/active/<需求名>/cr-status.json`；没有需求目录时写 `.taotao/cr-status.json`；`.gitignore` 里还没有 `.taotao/`（项目未 tt:init）就顺手追加一行，避免结论文件被误提交。
+写入 `docs/features/active/<需求名>/cr-status.json`；没有需求目录时写 `.taotao/cr-status.json`。未忽略 `.taotao/` 时提醒用户避免误提交，除非要求修改项目配置，否则不要改 `.gitignore`。
 
 ```json
 {

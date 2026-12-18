@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "external": {
+    "archify": {
+      "source": "github:tt-a1i/archify",
+      "entry": ".agents/skills/archify/SKILL.md",
+      "sha256": "451d610e7e7c78ae1c630106555dbaf3e2351d96b0e40fde5c8c9e768d8d27d8",
+      "action": "keep"
+    },
+    "architecture": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/architecture/SKILL.md",
+      "sha256": "4040c1d78153e9e3ac0ee363355812298898d79b67020e1316aa6d85daaa28b4",
+      "action": "merge",
+      "use": "project-engineering-standards-bootstrap"
+    },
+    "architecture-review": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/architecture-review/SKILL.md",
+      "sha256": "da4d19a872f89d479fbd041ae38d452cae66cac170077d05cd052277cf4c3fad",
+      "action": "merge",
+      "use": "technical-design-review"
+    },
+    "change-delivery": {
+      "source": "local",
+      "entry": ".agents/skills/change-delivery/SKILL.md",
+      "sha256": "d445cc7aeea95a9f08007524afc23313e110d31f0f31a4f68f0e37bc82e8a511",
+      "action": "keep"
+    },
+    "codex-issue-coordinator": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/codex-issue-coordinator/SKILL.md",
+      "sha256": "183d34f8174487d1c7273f4ca3da253317db1fa3184770d6e9d3f274bf33b7b0",
+      "action": "off"
+    },
+    "design": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/design/SKILL.md",
+      "sha256": "cd6b3184a19884c22bb56acf0da3df0ad8ff66f89fec0e710fc9eec020f5746e",
+      "action": "merge",
+      "use": "technical-solution-workflow"
+    },
+    "find-skills": {
+      "source": "github:vercel-labs/skills",
+      "entry": ".agents/skills/find-skills/SKILL.md",
+      "sha256": "7301587938e133bd3e309522d2dd51953a8cc1cd0eaba43ba6051c69416eedeb",
+      "action": "off"
+    },
+    "html-doc": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/html-doc/SKILL.md",
+      "sha256": "f18123bf8e44ec0b86caeefc1081c796fef29c1a01617de0750018f7150564bf",
+      "action": "off"
+    },
+    "improve": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/improve/SKILL.md",
+      "sha256": "8fc01110f7d3a9c9f0f8ed68287ed81d6fed30971a9039fe34dc3c8863f885ee",
+      "action": "merge",
+      "use": "coding-standards"
+    },
+    "omm-push": {
+      "source": "npm:oh-my-mermaid@0.2.0",
+      "entry": ".agents/skills/oh-my-mermaid/omm-push/SKILL.md",
+      "sha256": "3b686660aef4f457af7ed8796cbeb2cb852268aa01615e70931f22b08a4f420c",
+      "action": "off"
+    },
+    "omm-scan": {
+      "source": "npm:oh-my-mermaid@0.2.0",
+      "entry": ".agents/skills/oh-my-mermaid/omm-scan/SKILL.md",
+      "sha256": "806e2ca2c66140ebb70333d7e9e7280b618f51c90a595da74fb2b3e0f28b8479",
+      "action": "off"
+    },
+    "omm-view": {
+      "source": "npm:oh-my-mermaid@0.2.0",
+      "entry": ".agents/skills/oh-my-mermaid/omm-view/SKILL.md",
+      "sha256": "48b0dbc99df9a2138cb9dd0808023f30a28a676e631728e2b43943a4c173833e",
+      "action": "off"
+    },
+    "plan": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/plan/SKILL.md",
+      "sha256": "495c03381ea3940a75a01cddb949bfe5f7ac21918fcbafd361dffa7d1261e82b",
+      "action": "merge",
+      "use": "delivery-plan-bootstrap"
+    },
+    "production-readiness": {
+      "source": "local",
+      "entry": ".agents/skills/production-readiness/SKILL.md",
+      "sha256": "decaa3b1b345a55c2b372c6fbe0d8e71d94e903f86ea353ecb7a18a52a9f9b9d",
+      "action": "keep"
+    },
+    "project-interview-prep": {
+      "source": "local",
+      "entry": ".codex/skills/project-interview-prep/SKILL.md",
+      "sha256": "7d5f7e8926b125c9960ca52cd0a1612b72b90b4f9fb3d0103d957977ae68f15d",
+      "action": "keep"
+    },
+    "requirements-gate": {
+      "source": "local",
+      "entry": ".agents/skills/requirements-gate/SKILL.md",
+      "sha256": "bb1fe505168f03f98364c750c9c4d38ce498d3699d07d3c129c5b48e2335b7e7",
+      "action": "keep"
+    },
+    "review": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/review/SKILL.md",
+      "sha256": "34eb077eb14b05c75fba83651537f041eddf4d4828759f92d620f1966cf71761",
+      "action": "merge",
+      "use": "production-readiness"
+    },
+    "task-to-pr": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/task-to-pr/SKILL.md",
+      "sha256": "6f4c35de30d1fb2483125e4d1da5272120d80b9dc3e8793de3cb878588daf9a3",
+      "action": "off"
+    },
+    "technical-design-review": {
+      "source": "local",
+      "entry": ".agents/skills/technical-design-review/SKILL.md",
+      "sha256": "fd3cc5841514766cabb651bc6182b5fc0f5dd54962d2d2b4fe1ea5fa5747b56d",
+      "action": "keep"
+    },
+    "test": {
+      "source": "github:owainlewis/blueprint",
+      "entry": ".agents/skills/test/SKILL.md",
+      "sha256": "f197c0c025a70754f1d9e438a8cd4a378cf70f4ee9c7042243e39e82d6a55878",
+      "action": "merge",
+      "use": "coding-standards"
+    }
+  }
+}

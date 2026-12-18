@@ -21,6 +21,10 @@ Summarize product, functional, security, deployment, data, and operational
 decisions. Carry over the labels from the requirement decision log:
 **Confirmed / Recommended default / Open / Future optimization**.
 
+List critical invariants (`INV-1`, …) and observable acceptance criteria
+(`AC-1`, …). Reuse existing identifiers. Preserve them across revisions and
+never reassign retired IDs.
+
 ## 3. Architecture Overview
 
 - System context
@@ -128,7 +132,8 @@ metrics for LLM systems.
 
 Unit tests, integration tests, contract tests, mocked external providers,
 workflow tests, security tests, structured-output validation, failure and retry
-tests, acceptance tests.
+tests, acceptance tests. Map each invariant and acceptance ID to a specific
+check and expected result. Record observed evidence after execution.
 
 ## 15. Implementation Phases
 

@@ -2,12 +2,12 @@
 """taotao-flow 效率日志：维护 docs/features/<active|completed>/.../<需求>/eval-log.json。
 
 替代 soda 的 eval-logger skill：阶段计时、人工介入、返工、归档自评全部落在需求目录，
-不上传任何地方。token 由 eval-report.py 从本机 Claude Code / Codex 会话记录统计。
+不上传任何地方。仅在显式开启后，eval-report.py 才从本机会话记录统计 token。
 
 用法（在项目根目录执行，或用 --root 指定）：
-  eval-log.py start    --feature F --stage ard
+  eval-log.py start    --feature F --stage ard [--started-at "YYYY-MM-DD HH:MM:SS"]
   eval-log.py confirm  --feature F --stage ard [--skills a,b] [--rounds 3] [--extra '{"k":1}']
-  eval-log.py note     --feature F --stage ard --type clarify --q "问题" --a "回答摘要" [--action "AI 动作"]
+  eval-log.py note     --feature F --stage ard --type clarify
   eval-log.py rework   --feature F --cause prd_change --reason "…" [--files a.go,b.go] [--docs ARD,Design]
   eval-log.py assess   --feature F [--manual-hours 16] [--ai-ratio 0.6] [--notes "…"]
   eval-log.py show     --feature F
@@ -23,6 +23,7 @@ import os
 import subprocess
 import sys
 from datetime import datetime
+from pathlib import Path
 
 STAGES = ["ard", "design", "plan", "test", "impl", "cr", "fix", "sync", "archive"]
 NOTE_TYPES = ["adjust", "supplement", "correct", "clarify"]
@@ -46,14 +47,14 @@ def find_dir(root, feature):
 
 def load(path, feature):
     if os.path.exists(path):
-        return json.load(open(path, encoding="utf-8"))
+        return json.loads(Path(path).read_text(encoding="utf-8"))
     branch = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
     return {"feature": feature, "branch": branch, "created_at": now(), "stages": {}, "rework_log": [], "archive_assessment": None}
 
 
 def save(path, data):
     tmp = path + ".tmp"
-    json.dump(data, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    Path(tmp).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, path)
 
 
@@ -73,6 +74,7 @@ def main():
     p.add_argument("--root", default=None)
     p.add_argument("--feature", required=True)
     p.add_argument("--stage", choices=STAGES)
+    p.add_argument("--started-at", type=lambda s: datetime.strptime(s, "%Y-%m-%d %H:%M:%S"))
     p.add_argument("--skills", default="")
     p.add_argument("--rounds", type=int)
     p.add_argument("--extra", default="")
@@ -99,7 +101,7 @@ def main():
     if a.cmd == "start":
         s = stage(data, a.stage)
         if not s["started_at"]:          # 重复 start（断点续做）不覆盖首次开始时间
-            s["started_at"] = now()
+            s["started_at"] = a.started_at.strftime("%Y-%m-%d %H:%M:%S") if a.started_at else now()
     elif a.cmd == "confirm":
         s = stage(data, a.stage)
         s["started_at"] = s["started_at"] or now()

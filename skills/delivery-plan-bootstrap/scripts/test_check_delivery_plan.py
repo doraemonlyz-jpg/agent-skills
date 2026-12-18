@@ -188,6 +188,48 @@ class DecisionTests(unittest.TestCase):
         self.assertIn("open decision marker '待定'", self.failures(self.plan.check()))
 
 
+class AdapterTaskTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        plan = Plan(self.root)
+        plan.authorized = ["M1"]
+        plan.milestone("M1", full("M1-1", status="READY"), full("M1-10", deps="M1-9"))
+        plan.write()
+        solution = self.root / "docs/solution.md"
+        solution.write_text(solution.read_text().replace("V2", "V1"))
+        self.milestone = self.root / "docs/tasks/M1.md"
+
+    def inspect(self, task):
+        script = SKILL.parent / "gated-delivery-workflow/scripts/inspect_delivery_config.py"
+        done = subprocess.run([sys.executable, "-B", str(script), "--repo", str(self.root), "--task", task],
+                              capture_output=True, text=True)
+        result = json.loads(done.stdout)
+        self.assertEqual(done.returncode, 0 if result["status"] == "PASS" else 1)
+        return result
+
+    def test_declared_task_is_recognized(self):
+        self.assertEqual(self.inspect("M1-1")["status"], "PASS")
+
+    def test_reference_and_fenced_example_do_not_declare_a_task(self):
+        self.milestone.write_text(self.milestone.read_text() + "\n```md\n## M1-9 — Example\n```\n")
+        result = self.inspect("M1-9")
+        self.assertEqual(result["status"], "FAIL")
+        self.assertFalse(result["task"]["authorized"])
+
+    def test_duplicate_task_is_ambiguous(self):
+        self.milestone.write_text(self.milestone.read_text() + full("M1-1"))
+        self.assertEqual(self.inspect("M1-1")["status"], "FAIL")
+
+    def test_custom_format_defers_membership_to_project(self):
+        (self.root / "docs/tasks/README.md").write_text("# Project ledger\n")
+        self.milestone.write_text("| WP | Status |\n|---|---|\n| M1-1 | READY |\n")
+        result = self.inspect("M1-1")
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["task"]["membership"], "repository")
+
+
 class OwnershipTests(unittest.TestCase):
     def test_foreign_plan_is_left_alone(self):
         with tempfile.TemporaryDirectory() as tmp:

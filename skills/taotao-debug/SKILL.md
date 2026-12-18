@@ -1,12 +1,14 @@
 ---
 name: taotao-debug
-description: Go 后端 Bug 与性能问题的系统化排查：以 superpowers 的 systematic-debugging 四阶段（根因调查 → 模式分析 → 假设验证 → 实施）为骨架，叠加 samber golang-troubleshooting 的 Go 手段（pprof、race、goroutine dump、dlv），用 5 Whys 收敛到带 file:line 证据的根因后才给最小修复。被 taotao-flow 的 tt:fix 调用；用户说"有个 bug""接口报错了""线上 panic""接口变慢了""内存涨了""goroutine 泄漏""帮我排查一下"时也应使用。
+description: 在 tt:fix 中或单独定位 Go 服务故障、panic、性能回退、并发问题和 goroutine 泄漏。用调用链与复现证据定位根因，再按用户要求修复。常规软件设置和非 Go 故障不触发。
 metadata:
-  version: 2.0.0
+  version: 2.0.1
   short-description: Go 系统化排查（debugging 适配层）
 ---
 
 # taotao-debug — Go 排查（适配层）
+
+只读排查时仅分析现有日志和代码，不运行服务、切换提交、访问线上端点或附加调试器。实际采样与修复按用户授权范围执行。
 
 `$VENDOR` = `${TAOTAO_VENDOR:-~/.taotao/vendor}`。
 

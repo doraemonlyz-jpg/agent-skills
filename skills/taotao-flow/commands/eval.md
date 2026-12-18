@@ -1,17 +1,17 @@
 # tt:eval — 本地效率评测报告
 
-输入：`$ARGUMENTS` —— 需求名（只看一个）/ 为空（全部需求）/ `--no-tokens`。
+输入：`$ARGUMENTS` —— 需求名（只看一个）或为空（全部需求）。默认只读项目内记录，生成本地 HTML，不读取客户端会话。
 
-回答"AI 在这个需求上到底帮了多少、卡在哪"：各阶段耗时、人工介入次数和类型、返工原因、CR 评分、Plan 完成度、token 消耗、归档自评。所有数据来自本仓库的 `eval-log.json` / `cr-status.json` 和本机会话记录，不上传。
+回答"AI 在这个需求上到底帮了多少、卡在哪"：各阶段耗时、人工介入次数和类型、返工原因、CR 评分、Plan 完成度、归档自评。项目数据来自本仓库的 `eval-log.json`、`cr-status.json` 和 Plan，不上传。
 
 ## Step 1 — 生成
 
 ```bash
-python3 "$FLOW_ROOT/scripts/eval-report.py" --root "$PROJECT_ROOT" [--feature <需求名>] [--no-tokens]
+python3 "$FLOW_ROOT/scripts/eval-report.py" --root "$PROJECT_ROOT" [--feature <需求名>] [--with-tokens [codex|claude|both] | --no-tokens]
 ```
 
-- token 统计：Claude Code 读 `~/.claude/projects/<项目>/*.jsonl`，Codex 读 `~/.codex/sessions/**/*.jsonl`，按需求的阶段时间窗累计。
-- 装了 ccusage 时可补一份更细的费用视图：`ccusage session --since <需求开始日期>`（Claude Code）/ `ccusage codex session`，把结果附在报告后面。
+- 只有用户明确授权从本机会话统计 token 时才使用 `--with-tokens`。缺省来源为 Codex，按明确授权可选 `claude` 或 `both`。旧参数 `--no-tokens` 继续可用。不要自动调用额外的用量工具。
+- Codex 从 `~/.codex/sessions` 识别项目目录，Claude Code 仅查 `~/.claude/projects` 下对应目录。只汇总该项目在需求起止时间内的增量，不导出会话内容。并行需求可能共享一个时间窗，结果是估计值，不能直接相加。
 
 ## Step 2 — 解读
 

@@ -72,7 +72,7 @@ C. 需求描述（≥ 3 行：背景 / 要做的功能 / 已知约束）
 
 按通用 E 执行，另外：
 
-- 首次落盘前确认需求名（英文 kebab-case），然后补调 `eval-log.py start`（如 Step 0 未能调用）；
+- 首次落盘前确认需求名（英文 kebab-case），说明将保存 PRD 快照，按通用 E 一并写入获准的产物；
 - `progress.md` 不存在就用 `templates/progress.md` 创建；
 - 同目录写 `PRD-source.md`：来源链接/路径 + 规范化后的 PRD 正文（Notion/URL 的内容快照，便于日后追溯需求为何这样写）；
 - 落盘后执行 `hooks/after_ard.md`（Claude Code 下 hook 会提醒）。

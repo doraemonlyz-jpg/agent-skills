@@ -1,8 +1,8 @@
 ---
 name: first-principles-analysis
-description: Decompose a business or technical problem from first principles — outcome, constraints, objects, root problems — and derive the technical approach before choosing architecture or systems. Use when designing or re-architecting a system or platform, when asked to analyse requirements from first principles (第一性原理), or when existing systems or earlier proposals could anchor the answer.
+description: Derive an approach from business outcomes, constraints and root causes when the user asks to rethink assumptions or reason from first principles (第一性原理、从业务本质重新推导). Leave ordinary designs, implementation summaries and reviews of existing proposals to their own workflows.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
   short-description: Business essence → root problems → technical approach, evidence-graded
 ---
 
@@ -14,7 +14,7 @@ Find the few problems whose solution makes the business work, and derive the
 technical approach from them. Existing systems and earlier proposals are
 evidence of constraints; the end state is derived from the business.
 
-The output is an analysis to align on with the user. Stop after Step 6 and wait.
+Use the analysis to align on priorities. Respect any requested review checkpoint.
 
 ## Evidence grades
 
@@ -115,15 +115,16 @@ Draw one small diagram only when the flow is hard to follow in prose.
 Done when every Step 4 problem is addressed by some move and every move traces
 to a Step 4 problem.
 
-## Step 6 — Land it and stop
+## Step 6 — Apply the analysis
 
 - **Assets**: map current systems onto the moves as keep, integrate, extend or new. Current implementation shapes the migration path; the end state comes from Step 5.
 - **Verification**: the few metrics that show the essential problems shrinking, each with numerator, denominator, scope and time window. Set numeric targets only from a confirmed baseline.
 - **Assumptions** the approach rests on, graded.
 - **Questions**: at most three whose answers would change the design, each with your own judgement.
 
-Then stop and wait. Comparison with earlier proposals, chapter drafting and
-diagrams follow once the user aligns.
+For analysis alone, finish here. If the user also asked for a comparison,
+draft or diagram, continue within that scope unless a material choice is
+unresolved or the user requested a checkpoint.
 
 ## Writing
 

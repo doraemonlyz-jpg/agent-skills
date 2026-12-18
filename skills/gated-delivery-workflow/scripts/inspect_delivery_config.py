@@ -32,6 +32,25 @@ def need(mapping: dict[str, Any], key: str, where: str, failures: list[str]) -> 
     return mapping[key]
 
 
+def task_declarations(path: Path, task: str) -> int:
+    """Count standard work package headings, excluding fenced examples."""
+    heading = re.compile(r"^##\s+" + re.escape(task) + r"\s+[—–-]+\s+\S")
+    fence = ""
+    count = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if fence:
+            end = line.strip()
+            if end.startswith(fence) and not end.strip(fence[0]):
+                fence = ""
+            continue
+        start = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if start:
+            fence = start.group(1)
+        elif heading.match(line):
+            count += 1
+    return count
+
+
 def main() -> int:
     args = arguments()
     root = args.repo.resolve()
@@ -112,10 +131,20 @@ def main() -> int:
         milestone = args.task.split("-", 1)[0]
         if milestone not in authorized:
             fail(f"task milestone is not authorized: {milestone}", failures)
+        index = root / "docs/tasks/README.md"
+        membership = "repository"
+        if not failures and index.is_file():
+            marker = "Planned by: delivery-plan-bootstrap"
+            if marker in index.read_text(encoding="utf-8"):
+                declarations = task_declarations(root / milestones[milestone], args.task)
+                membership = "confirmed" if declarations == 1 else "invalid"
+                if declarations != 1:
+                    fail(f"{args.task}: expected one work package heading, found {declarations}", failures)
         task_result = {
             "task": args.task,
             "milestone": milestone,
-            "authorized": milestone in authorized,
+            "membership": membership,
+            "authorized": not failures and milestone in authorized,
             "milestone_file": milestones.get(milestone),
         }
 

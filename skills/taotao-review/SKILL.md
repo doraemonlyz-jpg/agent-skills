@@ -1,14 +1,14 @@
 ---
 name: taotao-review
-description: Go 代码六维审查（正确性、健壮性、并发安全、安全、性能、可维护性）：先跑 vet/golangci-lint/gosec/govulncheck，再按 samber Go 规范与内置检查表逐维审，full 模式另派一个不继承上下文的独立评审子 agent（superpowers code-reviewer 模板），合并去重后按 BLOCKER/WARN/NIT 分级并给可粘贴的修复与 1–10 评分。被 taotao-flow 的 tt:cr 与 tt:impl 评审环节调用；用户说"review 一下""CR 这个分支""看看这段 Go 代码有没有问题""提 PR 前帮我过一遍"时也应使用。
+description: 在 tt:cr、tt:impl 或明确的 Go 代码评审中检查正确性、健壮性、并发安全、安全、性能和可维护性。只读检查 Go diff 或 PR 时使用本技能，单独评审默认静态只读。发布就绪判断、通用文档、设计、非 Go 代码评审不触发。
 metadata:
-  version: 2.2.0
+  version: 2.2.1
   short-description: Go 六维 CR + 工具扫描 + 独立评审
 ---
 
 # taotao-review — Go 六维代码审查
 
-找出真正会出事的问题，分级处置，给能直接用的修复。风格问题交给 gofmt 和 golangci-lint。
+找出有触发条件和证据的缺陷，说明影响与修复建议。只读评审不改代码或配置，不发布评论，不替用户作合并或上线决定。风格问题交给 gofmt 和 golangci-lint。
 
 `$VENDOR` = `${TAOTAO_VENDOR:-~/.taotao/vendor}`。
 
@@ -16,7 +16,7 @@ metadata:
 
 1. 调用方（tt:cr）注入了文件列表 / BASE / 模式 / Design 路径 → 直接用；
 2. 用户指定文件或目录 → 审这些文件及其直接调用的项目内函数签名；
-3. "审这个分支" → `git diff <merge-base>...HEAD` + 未提交改动；
+3. 审分支时取 `git diff <merge-base>...HEAD`、`git diff --cached`、`git diff`、`git ls-files --others --exclude-standard` 的并集，未跟踪文件直接读内容。仅审明确提交或 PR 时不混入本地改动；
 4. 无 Git 或无改动 → 问用户要审什么，不盲扫。
 
 对改动文件只审新增/修改行及必要上下文；新文件整文件审；跳过生成代码、vendor、`*.pb.go`。
@@ -29,7 +29,7 @@ metadata:
 
 ## Step 2 — 工具扫描
 
-被 tt:cr 调用时，它已经跑过 `go-check.sh`，直接读 `.taotao/last-check.json` 和脚本输出，不重复执行。单独使用时自己跑：
+单独使用时默认静态只读，使用下方检查表，跳过生成、构建、执行测试和写记录。工具未运行就标明未执行，不把历史扫描当作本轮证据。仅在用户明确要求运行检查且允许写入时执行下方脚本。由 tt:cr 调用且已有本轮结果时直接读取，不重复执行。
 
 ```bash
 bash <taotao-flow 目录>/scripts/go-check.sh "$PROJECT_ROOT" <BASE>
@@ -41,11 +41,11 @@ bash <taotao-flow 目录>/scripts/go-check.sh "$PROJECT_ROOT" <BASE>
 
 ## Step 2.5 — TDD 证据
 
-有需求目录时，读 `tdd-evidence.py check --json` 的结果（tt:cr 已运行则直接用）。R6 可维护性维度的「测试缺失」以它为准：逐任务列出「TDD 已验证 / 不适用 / TDD 未验证 + 缺项」。不要因为全仓测试通过就认定任务已按 TDD 完成。
+有需求目录时，读已有的 `tdd-evidence.py check --json` 结果（tt:cr 已运行则直接用）。R6 可维护性维度的「测试缺失」以它为准：逐任务列出「TDD 已验证 / 不适用 / TDD 未验证 + 缺项」。不要因为全仓测试通过就认定任务已按 TDD 完成。
 
 ## Step 3 — 加载规范
 
-1. `python3 $SKILLS_DIR/taotao-go-standards/detect.py "$PROJECT_ROOT" --stage cr` → Read 返回的 samber skill（至少 error-handling、concurrency、security）；
+1. 只读审查时直接查看项目 go.mod 与现有规范。允许执行检测时，运行 `python3 "$SKILLS_DIR/taotao-go-standards/detect.py" "$PROJECT_ROOT" --stage cr` 并读取已有的 samber 规范。
 2. Read `references/go-checklist.md`（本 skill 内置的逐维检查点与默认级别）；
 3. 项目有 `docs/rules/forbidden.md` / `code.md` 时一并读：命中 forbidden 直接定 BLOCKER，并引用条目。
 
@@ -67,7 +67,7 @@ bash <taotao-flow 目录>/scripts/go-check.sh "$PROJECT_ROOT" <BASE>
 自审难免受自己写代码时的思路影响。full 模式下派一个**不继承当前会话上下文**的评审子 agent：
 
 1. 按 `$VENDOR/superpowers/skills/requesting-code-review/SKILL.md` 的做法：取 BASE/HEAD SHA，用同目录 `code-reviewer.md` 模板组装派发内容；
-2. 模板中 `[DESCRIPTION]` 填本次改动摘要，`[PLAN_OR_REQUIREMENTS]` 填 Design / Plan 路径，`[BASE_SHA]`/`[HEAD_SHA]` 填范围（有未提交改动时先让用户提交到功能分支，或把 `git diff` 写入文件交给它）；额外附上 `references/go-checklist.md` 和 Step 3 加载的 samber skill 路径，要求它按 R1–R6 输出并标注级别；
+2. 模板中 `[DESCRIPTION]` 填本次改动摘要，`[PLAN_OR_REQUIREMENTS]` 填 Design / Plan 路径，`[BASE_SHA]`/`[HEAD_SHA]` 填范围（有未提交改动时直接提供各类差异与未跟踪文件路径）；额外附上 `references/go-checklist.md` 和 Step 3 加载的 samber skill 路径，要求它按 R1–R6 输出并标注级别；
 3. 它的 Critical/Important/Minor 分别映射为 BLOCKER/WARN/NIT；
 4. 与自审结果合并：同一位置同一问题去重，标注 `source: self / independent / tool`；两边定级不同时取较高的，并在描述里注明分歧。
 

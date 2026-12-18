@@ -45,7 +45,7 @@ tt:design → tt:plan → tt:test → tt:impl → tt:cr
 tt:archive <需求名> → tt:eval
 ```
 
-两边都可以直接输入 `tt:ard`。Claude Code 也支持 `/tt:ard`。已安装兼容提示词的 Codex 环境可用 `/prompts:tt-ard`。
+流程只由显式命令启动。讲解、引用示例和通用方案讨论不启动流程。只读审查不生成门禁结果。两边都可以直接输入 `tt:ard`。Claude Code 也支持 `/tt:ard`。已安装兼容提示词的 Codex 环境可用 `/prompts:tt-ard`。
 
 在 Codex 里输入 `tt:init`，默认调用 `scripts/init-project.sh "$PROJECT_ROOT" --codex`。规则块只写入 `AGENTS.md`，保留已有的 Claude 配置，也不会新建 `CLAUDE.md` 或 `.claude/settings.json`。直接运行脚本且不带 `--codex` 时，仍按双端模式初始化。
 
@@ -66,7 +66,7 @@ tt:archive <需求名> → tt:eval
 | `tt:sync` | 需求变更：契约→代码→文档联动，记录返工原因 |
 | `tt:archive` | 归档、知识增量刷新、tech.yaml 对账、经验沉淀、归档自评 |
 | `tt:exp` | 单独沉淀一条经验（有来源、可复用、可操作三条全过才写） |
-| `tt:eval` | 本地 HTML 效率报告：阶段耗时、介入、返工、CR、token（Claude Code + Codex 会话） |
+| `tt:eval` | 本地 HTML 效率报告，默认不读取会话。仅明确授权时用 `--with-tokens` 统计 Codex 用量，可选择 `claude` 或 `both` |
 
 ## soda 依赖 → 开源替代
 
@@ -81,7 +81,7 @@ tt:archive <需求名> → tt:eval
 | cooper | Notion MCP / 本地文件 / URL / 粘贴 | taotao-prd |
 | bug-analyse | superpowers `systematic-debugging` + samber `golang-troubleshooting` | taotao-debug |
 | mock-api | mockery / gomock / httptest / Prism | taotao-mock |
-| eval-logger | `eval-log.py` + 会话 token 统计（+ ccusage） | tt:eval |
+| eval-logger | `eval-log.py` + 可选会话用量统计 | tt:eval |
 | code-impact-analysis | gopls `go_symbol_references` + Trail of Bits `differential-review` | taotao-impact |
 | dlinter | 本地：golangci-lint + gosec（高危硬失败）+ govulncheck（命中硬失败），结果写 `.taotao/last-check.json` 由门禁读取；公司规则仍可在 `tt:cr --full` 里可选调用 dlinter | go-check.sh / taotao-review |
 | great-ui-plus（跨阶段切片） | 后端版：契约优先 | taotao-contract |

@@ -1,12 +1,14 @@
 ---
 name: taotao-contract
-description: 契约优先的跨阶段切片：让 OpenAPI / proto / thrift 接口契约贯穿 ARD（盘点接口）→ Design（契约即接口设计）→ Plan（先落契约与代码生成）→ Impl（生成代码并校验实现与契约一致）→ CR（破坏性变更检测）。由 taotao-flow 的 inputSlot 机制按阶段加载同目录的 ard.md / design.md / plan.md / impl.md / cr.md，一般不单独触发；用户问"接口契约怎么管""改 proto 会不会破坏兼容""先定接口再写代码"时也可使用。相当于 soda 中 great-ui-plus 那类跨阶段切片的后端版本。
+description: 在 taotao-flow 中按阶段读取 ard.md、design.md、plan.md、impl.md、cr.md。单独用于用户明确要求分析 OpenAPI、proto、Thrift 接口契约、兼容性或契约优先设计时。仅讨论时不生成文件。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   short-description: 契约优先跨阶段切片
 ---
 
 # taotao-contract — 契约优先切片
+
+单独讨论时只做分析，列出兼容性风险和建议。缺少检查工具时注明手动核对范围，不自动安装、联网或执行生成命令。
 
 ## 为什么
 

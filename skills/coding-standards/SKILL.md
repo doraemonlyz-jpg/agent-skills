@@ -1,21 +1,44 @@
 ---
 name: coding-standards
-description: Enforce shared coding standards for implementation work — minimum code that solves the task, surgical changes, the project's own style, sound error handling and security, test-first for bug fixes and deterministic logic, and verified results. Use whenever writing, reviewing, refactoring, or debugging code.
+description: Apply project coding conventions, focused edits and test evidence during implementation or refactoring. For verification-only requests (只验收、按验收条件测试), check the change or user flow against acceptance criteria without editing the repository. Exclude standalone design and code reviews.
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   short-description: Minimal, surgical, project-style code, verified
 ---
 
 # Coding Standards Skill
 
-## Purpose
+## Select the requested result
+
+### Verification only (只验收)
+
+When asked to test a change, branch, URL or user flow against agreed criteria,
+stay in this mode. A request to test and fix includes implementation separately.
+
+1. Collect the stated acceptance criteria and retain their IDs. If no criteria
+   are given, derive checkable expectations from the brief or agreed behavior
+   and label assumptions. Clarify only gaps that affect the verdict.
+2. Inspect the relevant change and available test commands. Run the most
+   focused authorized checks, including a relevant boundary or failure case.
+   For a browser flow, verify the user-visible outcome in an available browser
+   when permitted. Unit tests alone cannot establish that outcome.
+3. Keep the repository unchanged, including fixtures and snapshots. Use an
+   isolated copy or temporary output for generated files. Avoid external writes
+   and destructive checks unless separately authorized. If a required check
+   cannot be run safely, explain the missing evidence.
+4. Report **通过 / 失败 / 未验证** for each condition with the command or action,
+   observed result and, for a failure, expected behavior and reproduction.
+   Skipped or blocked checks stay unverified. Stop here without fixes, commits
+   or release decisions.
+
+### Implementation or refactoring
 
 Write the least code that correctly does what was asked, in the project's own
 style, change nothing the task does not need, and prove it works.
 
 ## Required Inputs
 
-Before coding, read:
+Before coding, consult the relevant existing sources:
 
 1. Repository `AGENTS.md`
 2. Project architecture
@@ -27,18 +50,14 @@ Project rules override this skill where they are more specific.
 
 ## Preconditions
 
-Do not begin implementation unless:
+Check the requested behavior, scope and acceptance criteria. Honor the
+project's approval gates and any agreed technical solution. Existing approval
+covers unchanged scope. For a clear, authorized routine change, proceed
+without introducing another design review.
 
-- Requirements are clear.
-- The current technical solution is explicitly approved.
-- No material architecture question remains open.
-- The implementation scope is understood.
-
-State the assumptions the change relies on. If a request has more than one
-reasonable reading, or something does not make sense, stop and ask. Do not
-pick an interpretation silently.
-
-If any precondition fails, return to requirement or architecture review.
+Resolve factual questions from the repository first. If a remaining choice
+changes behavior, architecture, security or acceptance, clarify it before
+implementing that part. State minor assumptions and keep changes local.
 
 ## Simplicity First
 
@@ -142,8 +161,9 @@ the implementation.
   tests after the first real call; real evidence is still required.
 - Configuration, glue, and scaffolding without logic: the command that proves
   it works.
-- Pure refactoring: run the existing tests green before changing code, and
-  keep them green without editing them.
+- Pure refactoring: establish behavior coverage first. Record the same checks
+  and their results before and after the change. Keep the tests unchanged
+  during the refactor. Report any evidence gap explicitly.
 
 **Rules:**
 

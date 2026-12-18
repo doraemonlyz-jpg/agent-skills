@@ -4,7 +4,7 @@
 
 ### 触发方式
 
-只有显式命令 `tt:<name>`（或 `/tt:<name>`）进入流水线：init / map / ard / design / plan / test / impl / cr / fix / mock / sync / archive / exp / eval。收到命令时读取 taotao-flow skill 下的 `commands/<name>.md` 并严格执行。其他对话正常回答，不加载流程文件。
+只有显式命令 `tt:<name>`（兼容 `/tt:<name>` 和 `/prompts:tt-<name>`）进入流水线：init / map / ard / design / plan / test / impl / cr / fix / mock / sync / archive / exp / eval。收到命令时读取 taotao-flow skill 下的 `commands/<name>.md` 并严格执行。仅讲解或引用命令不启动流程。用户要求只读时不写日志、配置及门禁结果。其他对话正常回答，不加载流程文件。
 
 ### 上下文
 
@@ -19,7 +19,7 @@
 4. **错误不吞**：`if err != nil` 全覆盖，用 `%w` 包装上下文向上返回；日志只在处理错误的那一层打一次。
 5. **外部调用有边界**：HTTP/RPC/DB/Redis/MQ 必须带 context 超时，失败有降级。
 6. **并发安全**：goroutine 有明确退出条件；共享数据有保护；提交前跑 `go test -race`。
-7. **需求变更先同步文档**：听到"改一下""接口变了""需求变了"，先走 `tt:sync`，再改代码。
+7. **需求变更先同步文档**：流程内发生实质需求变更时建议使用 `tt:sync`，仅在用户明确执行时启动。
 8. **多步任务目标驱动**：先列 `1. 步骤 → 验证：检查点`，每步做完立即验证。
 9. **推送前过门禁**：说"推送/push/合代码"时先过 CR 结论检查和敏感信息扫描（Claude Code 下由 hook 强制执行）。
 10. **证据先于断言**：说"完成/通过/修好了"之前先跑验证命令并给出输出。

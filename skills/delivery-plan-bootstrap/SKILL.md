@@ -1,14 +1,38 @@
 ---
 name: delivery-plan-bootstrap
-description: Turn an approved technical solution or spec into the gated delivery plan that gated-delivery-workflow executes — phases, milestones, work packages in docs/tasks/, and the adapter at .agents/delivery-workflow.json. Prefer this over generic planning or task-breakdown skills whenever the repository has or should have .agents/delivery-workflow.json, AGENTS.md routes planning here, or the solution came from technical-solution-workflow. Use after approval and before implementation to break a solution into milestones or work packages, to authorize the next milestone, or to replan after ARCH_REVIEW or a new solution version. Not for tracker tickets or GitHub issues.
+description: Break a decided software brief or approved engineering design into ordered tasks in chat (只拆任务、拆票、列里程碑). For explicitly requested or configured gated delivery, create or update work packages and the .agents/delivery-workflow.json adapter. Exclude staffing plans, nonengineering schedules, implementation and external issue creation.
 metadata:
-  version: 1.2.1
+  version: 1.2.2
   short-description: Approved solution → milestones, work packages, and delivery adapter
 ---
 
 # Delivery Plan Bootstrap
 
-## Purpose
+## Select the requested result
+
+### Task breakdown in chat (只拆任务)
+
+Use this mode for a decided brief or approved design when the user wants
+ordered tasks, ticket drafts or milestones in chat. An explicit chat-only
+request takes precedence even in a repository with a delivery adapter.
+Use this lighter mode by default for general breakdowns without a gated
+planning request or project convention.
+
+- Read the relevant brief and existing conventions. Separate any unresolved
+  choice that changes the result and mark only affected tasks blocked.
+- Split by independently verifiable outcomes. Identify dependencies and keep
+  a shared interface definition in one task. Separate a refactor when it
+  would obscure a behavior change.
+- For each task, state the user-visible goal, scope and exclusions, dependencies,
+  acceptance criteria, and how to check them. Reuse relevant solution, invariant
+  and acceptance IDs. Include enough context for a fresh agent to pick it up.
+- Return the ordered list in chat and stop. Do not create files, edit approval
+  markers, authorize milestones, publish tickets or begin implementation.
+
+### Gated delivery planning
+
+Use the remaining workflow only when explicitly requested or configured by
+the repository for the requested operation.
 
 Close the gap between "the solution is approved" and "execute the next Work
 Package". This skill is the **planner**; `gated-delivery-workflow` is the
@@ -46,8 +70,7 @@ gated-delivery-workflow (+ coding-standards)   one Work Package per turn
         ↓ ARCH_REVIEW
 technical-solution-workflow → delivery-plan-bootstrap (Replan)
 
-context-handoff: start a fresh session after planning, and whenever a
-delivery session grows long. The plan files are the durable state.
+context-handoff (optional)                transfer the plan when requested
 ```
 
 ## Modes
@@ -82,7 +105,7 @@ other plan:
 Discover inputs → Gate A: baseline approved?
 → Draft breakdown → Two-pass review → Gate B: user confirms plan
 → Write files → Validate → Gate C: user authorizes milestones
-→ Report + recommend fresh session
+→ Report approved scope and remaining decisions
 ```
 
 ## Step 1: Discover Inputs
@@ -149,7 +172,8 @@ Read `references/decomposition-rules.md` and apply it. Produce:
   solution proposes and an M0 Work Package creates.
 - **Checkpoints** — milestones needing explicit approval before start.
 - **Traceability** — every in-scope solution section maps to at least one
-  Work Package; every Work Package maps back.
+  Work Package. Preserve solution invariant and acceptance IDs (`INV-1`,
+  `AC-1` or the project equivalents) in the relevant package checks.
 
 ## Step 4: Two-Pass Review
 
@@ -248,10 +272,9 @@ decision tends to decide it by default and invites rework.
 3. Open blocking decisions and the milestones they block; assumptions and
    open items.
 4. Validation output (literal PASS/FAIL).
-5. Next step: start a fresh session. With open decisions, that is
-   `technical-solution-workflow` for the decisions, then **Replan**; otherwise
-   `gated-delivery-workflow` ("执行下一个工作包"). Planning context is not
-   needed there; the files carry it.
+5. Next step. Resolve open decisions through `technical-solution-workflow`
+   and **Replan**. For authorized execution, point to
+   `gated-delivery-workflow`. A session change is optional.
 
 ---
 

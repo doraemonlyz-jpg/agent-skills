@@ -1,8 +1,8 @@
 ---
 name: technical-solution-workflow
-description: Guide users from ambiguous product or engineering requirements to an agreed technical solution, and only begin implementation after explicit approval. Classifies every request as spike, bounded, or architectural so ceremony scales with the task while the approval gate never does. Use when a user asks to design, build, refactor, or extend a system, service, agent, platform, application, architecture, or feature whose requirements or design are not yet settled.
+description: Develop an agreed engineering design when product or technical choices are unsettled, a solution review workflow is requested, or the repository requires a design gate. Use for technical proposals (技术方案), design decisions and the transition from approval to implementation. Exclude standalone reviews and already specified routine fixes.
 metadata:
-  version: 1.4.2
+  version: 1.4.3
   short-description: Classify the task, clarify requirements, agree the solution, then code
 ---
 
@@ -10,26 +10,22 @@ metadata:
 
 ## Purpose
 
-Turn a product or engineering request into a clear, reviewed, approved solution
-before any implementation begins — with the amount of process matched to the
-actual size of the task.
+Turn unsettled product or engineering requirements into a clear solution.
+Check applicability before classification. Use this workflow when material
+design decisions remain, the user requests the process or the project mandates
+it. A routine fix with specified behavior and no open design choice can proceed
+under the repository's usual rules. For a standalone critique, interview or
+description of the existing system, deliver that result only.
 
 <HARD-GATE>
-Do NOT write code, scaffold a project, run migrations, or take any other
-implementation action until you have told the user what you intend and they have
-explicitly approved it.
-
-This applies to EVERY task on EVERY path. The artifact scales with the task's
-complexity and with nothing else — two sentences in chat for a small change, a
-versioned solution document for a new system. Pressure moves neither the artifact
-nor the gate. There is no task small enough to skip it.
+For work in this workflow, present the approach and obtain explicit approval
+before implementation, including scaffolding and migrations. Reuse approval
+already given for the same version and scope. Keep any separate project gates.
+A request for a proposal alone ends with the requested proposal.
 </HARD-GATE>
 
-When you can infer the answer, state the inference and ask anyway — an inferable
-answer is still the user's to give.
-
-Whenever you present options, name the one you recommend and why. Options handed
-over without a recommendation push the decision back unchanged.
+Look up factual details when possible. Ask about remaining decisions that
+change the solution. Give a recommendation and its trade-off with each choice.
 
 ---
 
@@ -82,12 +78,8 @@ upgrades: `references/RESPONSE_TEMPLATES.md`.
    is a prerequisite or a separate project unless the user explicitly expands
    scope.
 
-## Anti-Pattern: "Too Simple To Need Approval"
-
-Every path ends with the user approving your intent before implementation. A
-config change, a single utility function, a one-line fix — the design may be two
-sentences in chat, but you MUST present it and stop. Simple tasks are exactly
-where unexamined assumptions waste the most work.
+A small edit can still change a trust boundary or shared contract. Resolve
+that choice and get approval before implementing it, regardless of line count.
 
 ## Red Flags
 
@@ -107,24 +99,6 @@ where unexamined assumptions waste the most work.
 | "是 architectural，但方案文档就不出了，压成几句话" | 那不是压缩产物，是降级路径。说出它偏离了 architectural 该出的产物、代价是哪些决策不会被记录，让用户拍板。 |
 | "reviewer找到了缺口，就按最彻底的修法写进方案" | Finding 是证据，不是自动生效的需求。先核对已确认的风险与证明等级，再通过finding准入门。 |
 | "外部平台没能力，这个项目顺手建一套" | 能力缺口默认是前置或独立项目，不是扩大当前范围的授权。 |
-
----
-
-# Trigger Conditions
-
-Use this skill whenever a request will change code or create a system and the
-requirements or design are not fully settled. This includes small changes — they
-route to the Spike or Bounded path, not out of the workflow.
-
-Skip this workflow only for:
-
-- Pure explanation or discussion with no implementation intent
-- Syntax or API usage questions
-- Typo, comment, or copy edits with no behavior change
-- Mechanical edits the user has already specified exactly, down to the file and the change
-
-Everything else gets classified in Stage 0. **"It's a small fix" is a Bounded
-classification, not an exit.**
 
 ---
 
@@ -170,8 +144,8 @@ Reach the clarity needed to make architecture decisions — no more.
 
 ## Questioning Rules
 
-**Batch 3–6 related questions per round.** Ask one question per message only
-when the user asks for that style.
+Group related open decisions. Ask one question if only one decision remains,
+later choices depend on it, or the user wants one question at a time.
 
 **Ask only what materially affects scope, architecture, security, cost, delivery,
 or acceptance.** The test: if every answer leads to the same design, it is not a
@@ -276,7 +250,10 @@ document for a bounded task is over-ceremony and is itself a failure.
 Produce an implementable, reviewable solution where every major architecture
 decision traces to a confirmed requirement. Section-by-section template:
 `references/SOLUTION_TEMPLATE.md`. Pre-presentation checklist:
-`references/CHECKLISTS.md`.
+`references/CHECKLISTS.md`. Assign stable IDs to invariants (`INV-1`) and
+acceptance criteria (`AC-1`). Reuse any existing project IDs. Keep each ID
+attached to the same rule across revisions. Link each to its verification
+method, and retain retired IDs without reusing them.
 
 ## Architecture Review Process
 
@@ -390,11 +367,11 @@ code (structure, milestones, ordered tasks, migrations, endpoints, interfaces,
 test plan, deployment path, verification commands — see
 `references/SOLUTION_TEMPLATE.md`).
 
-When the repository delivers through `gated-delivery-workflow` (it has, or
-should have, `.agents/delivery-workflow.json`), hand off to
-`delivery-plan-bootstrap` instead: it turns the approved solution into
-milestones, Work Packages, and the adapter. Do not start coding in this session;
-execution continues in a fresh session through `gated-delivery-workflow`.
+If the repository has `.agents/delivery-workflow.json`, routes delivery
+planning there, or the user explicitly requests gated work packages, use
+`delivery-plan-bootstrap` for planning. Continue through
+`gated-delivery-workflow` only when execution is requested and its gates pass.
+The plan files let another session resume if the user requests a handoff.
 
 For large projects use **Explore → Plan → Implement → Verify**:
 
@@ -459,8 +436,8 @@ Load on demand, not by default:
 
 # Expected Outcome
 
-Done means every one of these is true. Check each one against what actually
-happened in the session:
+Check the stages the user requested. For a proposal alone, state unresolved
+choices and approval status. The last three checks apply to implementation:
 
 1. The classification was said out loud, early enough for the user to override.
 2. Every confirmed requirement is in the decision log under its label, and

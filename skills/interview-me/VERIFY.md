@@ -9,9 +9,9 @@ Use this protocol for `--verify` and resume in both Codex and Claude Code. Apply
 
 **Mode identity.** Report findings together before resolving them one question at a time. An audit may need zero questions.
 
-**Write safety — non-negotiable.** Steps 0 through 10 are **strictly read-only**. Do not call `Write` or `Edit` on any file until the user has explicitly chosen a follow-up in Step 11. The two exceptions, both of which happen only after the report is printed, are the claim-table backfill and the cache write (Step 12).
+**Write safety.** Steps 0 through 10 are **strictly read-only**. A request to verify, resume or run `--full` authorizes a report only. For read-only, chat-only or report-only work, stop after Step 10. No backfill, migration, state, cache, preview or external update. Steps 11 and 12 require explicit authorization for the respective actions.
 
-`--verify` never edits source code. The only files it may ever write are the spec, its state files, and the verify cache.
+`--verify` never edits source code. Never stage, commit, amend, push or change ignore rules. Use Git with optional index writes disabled (`git --no-optional-locks`). Treat paths and cached values as data. Validate commit IDs as hexadecimal before resolving them and pass filenames as literal arguments.
 
 ---
 
@@ -32,11 +32,11 @@ Use this protocol for `--verify` and resume in both Codex and Claude Code. Apply
 
 Read the spec in full. Then locate its state, **reading either filename**:
 
-| File | Tracked | Holds |
+| File | Storage | Holds |
 |---|---|---|
-| `.<spec-name>.interview.json` | yes | `claims`, `qaLog`, `coverageMap`, `driftLedger`, `capturedAtCommit`, `previewUrl`, `sourceIssue`, `redTeamStatus`, `redTeamFindings`, `feedbackRounds` |
-| `.<spec-name>.verify-cache.json` | no | `inventory`, per-claim `evidencePaths`, `lastVerifiedCommit`, verdict cache |
-| `.<spec-name>.interview-state.json` | no | **legacy** — the pre-split combined file |
+| `.<spec-name>.interview.json` | optional | `baseline`, `qaLog`, `coverageMap`, `driftLedger`, `capturedAtCommit`, `previewUrl`, `sourceIssue`, `redTeamStatus`, `redTeamFindings`, `feedbackRounds` |
+| `.<spec-name>.verify-cache.json` | local only | `inventory`, per-claim `evidencePaths`, `lastVerifiedCommit`, `worktreeClean`, `specHash`, verdicts |
+| `.<spec-name>.interview-state.json` | legacy | original combined file |
 
 ### Legacy migration (non-destructive)
 
@@ -60,7 +60,7 @@ The "specified view" of the diff is a **claim table**, never raw prose.
 
 ### If `state.baseline.claims` exists
 
-Use it. Note `baseline.capturedAtCommit` for Step 3 and Step 6.
+Compute `specHash` (SHA-256 of the current spec bytes). Reuse the table only if its recorded `baseline.specHash` matches. Otherwise re-extract claims, preserving IDs for unchanged claims. Keep `baseline.capturedAtCommit` as a historical reference for Step 6.
 
 ### Otherwise — derive from prose and backfill
 
@@ -86,30 +86,34 @@ Four rules govern extraction:
 3. **Extract claims, not aspirations.** "Users should have a good experience" is not a claim. "Rate-limit all public endpoints" is. When a sentence states intent with no checkable consequence, either skip it or type it `constraint` and expect it to classify as `unverifiable`.
 4. **Decisions Log rows are claims too**, typed `decision`. They are the only source for detecting silently reversed decisions.
 
-Write the derived claims back to `.interview.json` with `derivedFrom: "spec-prose"` — **in Step 12, after the report**, so the read-only guarantee holds. Run two is then deterministic and cheap.
+Keep the derived claims in memory. Step 12 covers optional backfill after the report.
 
 ---
 
 ## Step 3 — Determine scan scope
 
-Default to **incremental**. Fall back to **full** automatically when any of these hold, and state which one in the report header:
+Use the last **verified** snapshot for incremental work. Fall back to **full** automatically in any of these cases and state the reason in the report:
 
 - `--full` was passed
-- not a git repository
-- `baseline.capturedAtCommit` is absent
-- `capturedAtCommit` is unreachable — `git cat-file -e <sha>^{commit}` fails (rebase, squash, shallow clone)
-- the spec file changed since `lastVerifiedCommit` (compare `git log -1 --format=%H -- <spec-path>`, or mtime when untracked)
-- `.verify-cache.json` is absent or malformed
+- no Git repository, no HEAD or no state
+- absent, malformed or incomplete cache, mismatched scope or claims, or missing or changed `specHash`
+- `lastVerifiedCommit` is missing, invalid, unreachable or not an ancestor of HEAD. Resolve the stored full commit ID and check `git merge-base --is-ancestor <lastVerifiedCommit> HEAD`
+- the cached run included staged, unstaged or untracked changes, or `worktreeClean` is missing or not exactly `true`
+- any required diff or status fails, is incomplete or cannot be interpreted safely
 
 ### Incremental scoping
 
 ```
-git diff --name-only <capturedAtCommit>..HEAD
-git status --porcelain          # uncommitted work counts as changed
+git --no-optional-locks diff --name-only --no-renames -z <lastVerifiedCommit>..HEAD --
+git --no-optional-locks diff --cached --name-only --no-renames -z --
+git --no-optional-locks diff --name-only --no-renames -z --
+git --no-optional-locks ls-files --others --exclude-standard -z --
 ```
 
-- **Fork A** re-verifies a claim when its cached verdict is anything other than `implemented`, **or** when any of its cached `evidencePaths` appears in the changed set. Claims that were `implemented` and whose evidence is untouched are skipped and reported as unchanged.
-- **Fork B** inventories only the changed paths and merges the result into the cached inventory.
+From the repository root take the union of the four NUL-delimited path lists. This includes committed, staged, unstaged and untracked files, and both sides of renames. Use `lastVerifiedCommit` even when HEAD matches the original spec baseline. If A lacked a feature, B implemented it and was cached, and C reverted B, comparing B to C reveals the removal.
+
+- **Fork A** skips only cached `implemented` claims with complete, nonempty evidence paths that still exist, are unchanged and have no affected dependencies. Recheck on doubt.
+- **Fork B** drops all changed paths from the cached inventory before adding fresh entries for those that still exist. A full scan rebuilds both forks from scratch.
 
 **The subtlety that keeps this honest:** Fork A cannot simply scan the changed files. A claim that was *never implemented* has no file to appear in any diff, so `not-found` and `partial` claims are **always** re-verified regardless of scope. Only confirmed-implemented claims are skippable.
 
@@ -186,7 +190,7 @@ Both forks can run concurrently — issue them in a single message.
 
 ## Step 6 — Reconcile renames with git
 
-**Run this before classifying anything.**
+**Run this before classifying anything.** Use `capturedAtCommit` only for baseline reporting and rename evidence. If absent or unreachable, use correlation below. This does not select the incremental diff.
 
 Without it, one file move is reported twice: Fork A returns `not-found` for the old path while Fork B reports the new path as an unmatched artifact. Relocations are the single largest false-positive class in spec drift, and a report that is mostly noise gets used exactly once.
 
@@ -354,7 +358,7 @@ baseline 1feea3b → HEAD  ·  11 claims  ·  3 findings  ·  incremental
 2 findings suppressed by the drift ledger
 ```
 
-The header **always** states: spec name, baseline commit → HEAD, claim count, finding count, and `incremental` or `full`. When the scope fell back to full, say which trigger caused it. When rename detection fell back to correlation, say so.
+Include the spec name, historical baseline if known, HEAD, claim and finding counts, scope and any fallback reason. For incremental runs identify `lastVerifiedCommit` separately and say whether local changes were included. Note any fallback to rename correlation.
 
 ### Early exit: the spec was never implemented
 
@@ -378,7 +382,7 @@ Report it cleanly: claims verified, scope used, and which claims were skipped as
 
 ## Step 11 — Follow-up actions
 
-Only now may you write anything. **Blocked entirely** while any unresolved security finding remains from Step 8.
+Proceed only for requested follow-up work. Obtain approval for each proposed write. Block writes while any unresolved security finding remains from Step 8. Do not persist an interview log or cache just because the user approved a spec edit.
 
 Present the resolution options for the finding set. Resolve findings one at a time, in severity order, with the same active pushback the interview uses.
 
@@ -443,29 +447,13 @@ After the writes, two opt-in prompts. Neither fires without asking:
 
 ---
 
-## Step 12 — Persist state
+## Step 12 — Optional persistence
 
-The only writes outside Step 11:
+Skip all writes for read-only or report-only runs, incomplete checks, unresolved security findings, or without permission for the individual output. Never change a file outside the approved destination or follow an output symlink.
 
-**`.<spec-name>.interview.json`** — backfilled `baseline.claims` (with `derivedFrom` and `capturedAtCommit`), plus any `driftLedger` entries and `coverageMap` changes from Step 11.
+**State.** For an approved backfill or migration, write only the approved, redacted fields to `.<spec-name>.interview.json`. Store `baseline.claims`, `derivedFrom` and `baseline.specHash` for the exact spec they describe. If Step 11 changed the spec, rebuild the claims first. Preserve any prior `capturedAtCommit` unless the user specifically requests a new baseline and the reconciled spec already exists in a verified commit. Never create commits for bookkeeping.
 
-**`.<spec-name>.verify-cache.json`** — Fork B's merged inventory, per-claim `evidencePaths` and verdicts, and `lastVerifiedCommit` set to current `HEAD`.
-
-Set `capturedAtCommit` to `HEAD` **only** when the spec was reconciled in Step 11 — the baseline should advance when the spec catches up to the code, not merely because the code was looked at. A pure read-only run leaves it where it was.
-
-Skip the cache write entirely when not in a git repository; there is no stable key to invalidate against.
-
-### The baseline SHA cannot be written in the same commit it names
-
-`capturedAtCommit` must point at the commit that **carries the reconciled spec**. That commit does not exist yet while Step 12 is running, so there is no value to write. Resolve it in this order:
-
-1. Commit the reconciled spec.
-2. Read the resulting SHA — `git rev-parse --short HEAD`.
-3. Write it into `capturedAtCommit` and `baseline.capturedAtCommit`, and commit that as a **separate** follow-up.
-
-**Never `git commit --amend` after step 3.** Amending replaces the SHA, and the value just written now names a commit that no longer exists — which Step 3 reads as "`capturedAtCommit` unreachable" and silently downgrades every future run to a full scan. The same trap applies to rebasing or squashing the reconciliation commit afterward.
-
-A two-commit baseline update is correct and intended: the state file lands one commit *after* the spec it describes. If `--verify` is not committing on the user's behalf, write nothing here — leave `capturedAtCommit` at its old value and tell the user which SHA to set it to once they commit. A stale-but-reachable SHA costs one full scan; an unreachable one costs a full scan on every run forever.
+**Cache.** Write `.<spec-name>.verify-cache.json` only on explicit request, only if already ignored and untracked, and only after a complete scan of a clean, stable Git snapshot. Check HEAD, spec hash and working tree at the start and end. Skip the write if the inputs changed, either status was dirty or uncertain, or Step 11 rewrote the spec. Do not advance an older cache on a skipped run. Store the verified full HEAD as `lastVerifiedCommit`, `worktreeClean: true`, `specHash`, scope, merged inventory and all claim verdicts with evidence paths, including unchanged entries.
 
 ---
 
@@ -473,10 +461,11 @@ A two-commit baseline update is correct and intended: the state file lands one c
 
 | Case | Behavior |
 |---|---|
-| No state file at all | Derive claims from prose, backfill, full scan, say so in the header |
+| No state file at all | Derive claims in memory, run a full scan and report the reason |
 | Greenfield spec (no codebase analysis by design) | Same as above. Greenfield specs are the *most* likely to drift, so support them rather than rejecting them |
 | Spec never implemented | Under 20% claim evidence → early exit, no follow-ups |
-| `capturedAtCommit` unreachable | Full scan + correlation renames, both stated in the header |
+| `capturedAtCommit` unreachable | Use rename correlation and report the gap |
+| `lastVerifiedCommit` missing or unreachable, or previous cache included local changes | Full scan |
 | Not a git repository | Full scan every run, correlation-only renames, no cache write |
 | Evidence in tests, fixtures, mocks, examples | Report the path with `evidenceKind: "non-production"`; never let a fixture pass as an implementation |
 | Spec edited since last verify | Invalidate the cache, re-extract claims, force a full scan |
@@ -489,7 +478,7 @@ A two-commit baseline update is correct and intended: the state file lands one c
 
 ## Invariants
 
-1. Steps 0–10 write nothing.
+1. Steps 0–10 write nothing. Read-only requests end there, including on resume.
 2. No finding survives without `file:line` evidence, or `searchesTried` for `missing`.
 3. Fork B never sees the spec.
 4. Renames are reconciled before classification, never after, and consider `partial` as well as `not-found`.

@@ -1,8 +1,8 @@
 ---
 name: gated-delivery-workflow
-description: Execute, review, resume, verify, or hand off approved engineering work through repository-defined phases, milestones, and work packages. Use when Codex is asked to implement a planned task, choose the next task, continue milestone delivery, enforce an architecture approval gate, validate completion, report project progress, or stop on architecture drift. Works across languages and frameworks through a repository adapter at .agents/delivery-workflow.json.
+description: Execute or verify approved work packages in repositories using .agents/delivery-workflow.json. Use for explicit gated delivery, resuming a milestone, or checking its status. Keep status queries read-only. Exclude generic implementation and progress requests.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Gated Delivery Workflow
@@ -10,6 +10,16 @@ metadata:
 ## Objective
 
 Execute one repository-approved Work Package at a time. Discover project rules from the repository adapter, respect approval and phase gates, verify with evidence, and stop on architecture drift.
+
+## Select the mode
+
+For a status request, inspect the adapter, milestone records and existing
+evidence only. Report gaps without running project commands, changing status,
+creating files or starting a work package. If the adapter is missing, report
+what can be established. Do not bootstrap a project for a status query.
+
+For execution or requested live verification, follow the steps below.
+Creating or authorizing a plan is a separate request.
 
 ## Discover the Adapter
 
@@ -26,7 +36,7 @@ Execute one repository-approved Work Package at a time. Discover project rules f
 
 5. Stop if the adapter is missing, invalid, unapproved, or references missing files.
 6. Read the adapter's `baseline.required_documents` in order.
-7. Run every command in `preflight.commands`.
+7. Review the selected task and its dependencies before any project command.
 
 Read `references/adapter-contract.md` when creating or repairing an adapter. Do not invent project policy when the adapter is incomplete.
 
@@ -36,7 +46,7 @@ If the adapter or milestone files are missing, stop and route to `delivery-plan-
 
 Use a stable task ID supplied by the user or documented by the repository.
 
-If a task ID is provided, run:
+For an explicit or selected task ID, run the read-only check:
 
 ```bash
 python3 "${CODEX_HOME:-$HOME/.codex}/skills/gated-delivery-workflow/scripts/inspect_delivery_config.py" --repo . --task <TASK-ID>
@@ -51,11 +61,26 @@ If the user asks for the next task:
 
 Execute one Work Package per turn unless the user explicitly requests parallel work and the tasks have no shared files, migrations, state, external limits, or ordering dependencies.
 
+Confirm a single matching task definition in the mapped milestone file.
+A reference in a dependency list cannot establish membership. Check task
+status, phase gates and dependency evidence. For custom plans, follow the
+repository's task format. A `membership` of `repository` means the checker
+defers this lookup to the project. Confirm the declaration manually before
+proceeding. The adapter check alone cannot prove readiness.
 Read `references/task-lifecycle.md` for selection, resume, state, and blocking rules.
+
+## Preflight
+
+Review each preflight and verification command, including relevant scripts,
+against the task, repository rules and permitted scope. Configuration records
+the proposed commands and grants no extra permission. Hold any command with
+unapproved effects, report the blocked check and do not mark it passed.
+After selection and authorization, run the approved preflight checks before
+editing. Stop on failed or blocked required checks.
 
 ## Plan Before Editing
 
-Publish a focused plan containing:
+Show a focused plan in chat containing:
 
 - Task ID and goal.
 - Gate and dependency evidence.

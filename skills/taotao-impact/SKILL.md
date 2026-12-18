@@ -1,8 +1,8 @@
 ---
 name: taotao-impact
-description: 基于 git diff 分析 Go 改动的影响面：提取被改的导出符号，用 gopls MCP（go_symbol_references）精确找出项目内调用方与反向依赖包，按高/中/低风险分级并给回归测试建议；改动涉及鉴权、资金、加解密、外部输入解析时，叠加 Trail of Bits differential-review 的爆炸半径与未覆盖测试分析。被 taotao-flow 的 tt:cr --full/--key 与 tt:ard 调用；用户问"这次改动会影响哪些地方""改这个函数要回归什么""这个包被谁用了"时也应使用。替代 soda 依赖的 code-impact-analysis。
+description: 在 tt:cr 的 full 或 key 模式、tt:ard 中，或单独分析 Go 代码改动的调用方、反向依赖及回归测试范围。按风险分级。通用方案评审和非 Go 变更不触发。
 metadata:
-  version: 2.0.0
+  version: 2.0.1
   short-description: Go 改动影响面（gopls + differential review）
 ---
 
@@ -17,8 +17,13 @@ metadata:
 ```bash
 BASE=<调用方给的 BASE；否则 merge-base 主干>
 git diff --name-status "$BASE"...HEAD
+git diff --cached --name-status
+git diff --name-status
+git ls-files --others --exclude-standard
 git diff -U0 "$BASE"...HEAD -- '*.go' '*.proto' '*.thrift' 'openapi*.yaml' '*.sql'
 ```
+
+按用户指定范围筛选。上面四组文件取并集，分别查看已提交、暂存（`git diff --cached`）及未暂存（`git diff`）的差异，未跟踪文件按需直接读取。只分析明确指定的提交范围时不混入工作区。缺少主干时注明基线限制，仍检查本地改动。
 
 `_test.go` 单独列出；跳过生成代码与 vendor。
 
@@ -37,7 +42,7 @@ git diff -U0 "$BASE"...HEAD -- '*.go' '*.proto' '*.thrift' 'openapi*.yaml' '*.sq
 
 ## Step 3 — 追踪调用方
 
-按精确度从高到低：
+只读时使用已有索引、代码和可用的只读查询，避免启动会下载依赖或改写文件的工具。按精确度从高到低：
 
 1. **gopls MCP**（首选）：`go_search` 定位符号 → `go_symbol_references` 拿全部引用；接口变化用 implementation 查询找实现者；需要看相邻包接口时用 `go_package_api`。工具清单与用法见 `$VENDOR/cc-skills-golang/skills/golang-gopls/SKILL.md`（及其 `references/mcp.md`）。
 2. **Claude Code LSP 工具**（装了官方 `gopls-lsp` 插件时）：按 `file:line:col` 查 references / call hierarchy。
@@ -50,7 +55,7 @@ git diff -U0 "$BASE"...HEAD -- '*.go' '*.proto' '*.thrift' 'openapi*.yaml' '*.sq
 
 改动触及鉴权/权限、资金/计费、加解密/签名、外部输入解析（反序列化、文件路径、URL）、或删除了校验逻辑时：
 
-Read `$VENDOR/trailofbits-skills/plugins/differential-review/skills/differential-review/SKILL.md`，按它的方法补做：git blame 看被改代码的历史（是否曾修过同类 bug）、按调用方数量算爆炸半径、标出没有任何测试覆盖的改动函数。它要求生成报告文件——被 tt:cr 调用时不单独落盘，把结论并入本 skill 的输出；单独使用且用户需要时再写文件。
+Read `$VENDOR/trailofbits-skills/plugins/differential-review/skills/differential-review/SKILL.md`，按它的方法补做：git blame 看被改代码的历史（是否曾修过同类 bug）、按调用方数量算爆炸半径、标出没有任何测试覆盖的改动函数。它要求生成报告文件——被 tt:cr 调用时不单独落盘，把结论并入本 skill 的输出；仅在用户明确要求保存时写文件。
 
 ## Step 5 — 风险分级
 

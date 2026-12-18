@@ -15,7 +15,7 @@
 
 1. **项目规约**：Read `docs/rules/code.md`、`tech-selection.md`、`forbidden.md`。缺失 → 软警告并在报告里标注；任一文件「（填写）」占位 ≥ 3 处 → ⚠️ 提示规约未生效，用户回复「继续」才往下走。
 2. **Go 规范**：通用 B，默认 `[taotao-go-standards]`——它运行 `detect.py` 得到本项目 impl 阶段该读的 samber skill 路径清单 `$GO_SKILLS`（如 code-style、error-handling、context、concurrency，再加 grpc/database/testify 等按依赖命中的）。
-3. **切片**：通用 C，inputSlot 的 `impl.md`（taotao-contract：先跑代码生成并校验契约与实现一致）。
+3. **切片**：只读预览 inputSlot 的 `impl.md`，列出需要生成的内容。执行留到任务确认之后。
 4. **规格与计划**：Plan = `Plan-$FEATURE.md`；Spec = 同目录 `Design-$FEATURE.md`（ARD 作为补充规格）。
 
 ## Step 2 — 🛑 任务清单确认（唯一一次）
@@ -28,9 +28,11 @@ Task 1: …   Task 2: …（依赖 Task 1）
 确认后连续执行，只在停止条件出现时暂停。
 ```
 
-工作区：在 master/main 上不开工。没有功能分支时按 `superpowers:using-git-worktrees` 新建 worktree 或分支（问用户选哪种）。
+确认后，按通用 E 的计时规则补记开始时间和介入类型。工作区：在 master/main 上不开工。没有功能分支时按 `superpowers:using-git-worktrees` 新建 worktree 或分支（问用户选哪种）。
 
 ## Step 3 — 选择执行方式
+
+在已确认的功能分支或 worktree 中执行通用 C（含契约生成和一致性核对）。
 
 - `commands.impl.mode` 为 `subagent`（默认）且当前环境有派发子 agent 的工具 → Read `superpowers:subagent-driven-development` 并执行；
 - 用户传 `--inline`、配置为 `inline`、或没有子 agent 工具（部分 Codex 环境）→ Read `superpowers:executing-plans` 并执行；
@@ -63,7 +65,7 @@ Task 1: …   Task 2: …（依赖 Task 1）
 
 **给评审子 agent 的 Global Constraints**：从 Plan 的 Global Constraints 原样复制，并附上 `$SKILLS_DIR/taotao-review/references/go-checklist.md` 路径作为 Go 质量检查依据。
 
-**提交**：子 agent 在功能分支/worktree 上逐任务提交是允许的（Claude Code 的提交门禁 hook 对功能分支 commit 只检查敏感信息）。推送和合并要等 tt:cr。
+**提交**：仅当用户已授权提交时，子 agent 才能在功能分支/worktree 上逐任务提交（Claude Code 的提交门禁 hook 对功能分支 commit 只检查敏感信息）。推送和合并要等 tt:cr。
 
 **评审时核对证据**：任务评审（spec + quality）时先跑 `tdd-evidence.py check --feature $FEATURE`，该任务为「TDD 未验证」就把缺项作为评审意见退回实现子 agent 补齐；确实无法补（测试只能在实现后写）的，保留 verify 记录并在执行留痕写明原因。
 

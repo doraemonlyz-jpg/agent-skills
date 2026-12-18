@@ -2,14 +2,25 @@
 
 Reusable engineering skills and explicitly separated project-specific skills.
 
+## Codex personal profile
+
+The [Codex review](docs/codex-skill-review.md) explains the responsibilities and
+migration choices for 41 personal entries. The optional
+[codex-profile.json](codex-profile.json) records external sources, fingerprints
+and replacements without distributing their contents. To check this profile
+with Python 3.11 or newer, run `python3 scripts/codex_profile.py`. To print
+its machine-specific Codex exclusions, add `--show-exclusions`. Both commands
+are read-only. The profile does not change shared skills, other clients or
+the standard install defaults.
+
 ## Reusable Skills
 
 - `project-engineering-standards-bootstrap`: generates project-specific `AGENTS.md`, architecture, coding, security, and testing standards.
-- `technical-solution-workflow`: classifies each request as spike / bounded / architectural, clarifies requirements, reviews a versioned technical solution, and blocks coding until explicit approval. Ceremony scales with the task; the approval gate does not.
+- `technical-solution-workflow`: handles open engineering decisions and required design reviews. The design workflow keeps its approval gate. Routine fixes with settled behavior follow the project’s normal process.
 - `coding-standards`: enforces coding quality, security, testing, and verification during implementation.
-- `delivery-plan-bootstrap`: turns an approved solution into phases, milestones, work packages, and the `.agents/delivery-workflow.json` adapter; records milestone authorization and replans after `ARCH_REVIEW`. Leaves repositories with their own delivery conventions in their format.
+- `delivery-plan-bootstrap`: breaks software work into tasks in chat or turns an approved solution into phases, milestones, work packages, and the `.agents/delivery-workflow.json` adapter; records milestone authorization and replans after `ARCH_REVIEW`. Leaves repositories with their own delivery conventions in their format.
 - `gated-delivery-workflow`: executes repository-approved work packages through adapter-defined gates, verification, and handoff.
-- `context-handoff`: decides when a session must end and writes the handoff that auto-compaction destroys — grounded in 22 measured compaction events.
+- `context-handoff`: prepares a handoff on request and checks the current state against the available evidence. A date change or context compression alone does not stop work.
 - `citrix-vdi-ops` (Claude only): drives a Citrix virtual desktop (window `开发桌面系统`) from macOS — window capture, Vision OCR transcription, key/click injection with focus guards, address-bar navigation recipes, login-state probes, and event-only background watchers.
 - `word-report-styles` formats Word documents in either of two layouts and confirms the choice when the request leaves it open.
 - `first-principles-analysis`: strips system names to state the business as a decision problem, finds the few structural problems behind the symptoms, and derives the technical approach as separations, records and loops — with every claim evidence-graded and earlier proposals set aside until the end.
@@ -28,7 +39,7 @@ Trail of Bits), fetched into `~/.taotao/vendor` rather than vendored here.
 - `taotao-prd`, `taotao-clarify`, `taotao-go-standards`, `taotao-review`, `taotao-tdd`, `taotao-debug`, `taotao-impact`,
   `taotao-mock`, `taotao-humanize`, `taotao-contract`: stage adapters it loads.
 
-Install this toolchain separately with `setup/install-taotao.sh`. It links `taotao-*`, fetches pinned dependencies
+The multi-client installer `setup/install-taotao.sh` also writes Claude and shared directories. For Codex alone, follow the [profile instructions](docs/codex-skill-review.md). It links `taotao-*`, fetches pinned dependencies
 and generates commands for Claude Code and Codex. These skills are excluded from `skills-manifest.json`.
 Choose either this pipeline or the delivery chain below per feature. Both can use `coding-standards`.
 

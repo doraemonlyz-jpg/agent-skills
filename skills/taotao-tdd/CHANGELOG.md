@@ -4,6 +4,10 @@
 
 ---
 
+## 2.1.1 — 2026-12-18 — 区分测试与替身生成
+
+将单独生成 mock 的请求交给对应技能，单独使用不写流程证据。
+
 ## 2.1.0 — 2026-11-10 — 测试证据
 
 TDD 每一步改为用 taotao-flow 的 `tdd-evidence.py` 记录（red / green / baseline / after / verify），说明有效红灯的判定规则。

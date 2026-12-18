@@ -1,33 +1,44 @@
 ---
 name: project-engineering-standards-bootstrap
-description: Generate and maintain a reusable engineering-governance document set for a software project. Use when starting a new repository, standardizing an existing project, or preparing a repository for coding Agents.
+description: Create or refresh project engineering standards, AGENTS.md and coordinated security, testing and coding guidance. For a current architecture description (基于代码更新现状架构、维护 ARCHITECTURE.md), document only the verified implementation. Exclude future system design and proposal reviews.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   short-description: Bootstrap project engineering standards
 ---
 
 # Project Engineering Standards Bootstrap
 
-## Purpose
+## Select the requested result
+
+### Current architecture only (现状架构)
+
+Use this short path when the request concerns how the system works today.
+
+1. Locate the canonical architecture document from repository instructions,
+   links and existing paths. Respect a requested target. If creating one and
+   the project has no convention, use root `ARCHITECTURE.md`. Avoid parallel
+   root and `docs/` copies.
+2. Verify the affected boundaries, ownership of data, dependency directions
+   and external interfaces against entry points, schemas, configuration,
+   tests or deployment definitions. Trace a representative request or event.
+   Distinguish observed code behavior from unverified production assumptions.
+3. Explain the responsibilities, key flow, sources of truth and constraints
+   that a contributor must preserve. Cite relevant paths and name unknowns.
+   Preserve accurate material and update only claims affected by the evidence.
+4. Answer in chat for explanations and read-only requests. For a requested
+   document update, edit only the agreed architecture document. Stop here.
+   Leave implementation, future design, agent rules and skill installation
+   outside this mode.
+
+### Project-wide engineering standards
 
 Create a complete, project-specific engineering governance package that coding Agents and human engineers can follow consistently.
 
-The standard output is:
-
-```text
-<project-root>/
-├── AGENTS.md
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── CODING_STANDARDS.md
-│   ├── SECURITY.md
-│   └── TESTING.md
-└── skills/
-    ├── technical-solution-workflow/
-    │   └── SKILL.md
-    └── coding-standards/
-        └── SKILL.md
-```
+First locate the repository's canonical documents. Reuse an existing
+`ARCHITECTURE.md` or other authoritative path, including the links in
+`AGENTS.md`. If several versions disagree, resolve ownership before editing.
+For a new project, use `AGENTS.md` and the relevant files in `docs/` such as
+`ARCHITECTURE.md`, `CODING_STANDARDS.md`, `SECURITY.md` and `TESTING.md`.
 
 Generate only files appropriate to the project. Add extra documents only when justified, such as `OPERATIONS.md`, `DATA_GOVERNANCE.md`, or `API_STANDARDS.md`.
 
@@ -110,7 +121,7 @@ Group questions. Do not turn the process into a long questionnaire.
 It must include:
 
 - Required reading order
-- Pre-coding approval gate
+- Applicable pre-coding approval gates agreed by the project or user
 - Repository-specific hard rules
 - Explore → Plan → Implement → Verify workflow
 - Commands for formatting, linting, testing, and building
@@ -120,7 +131,7 @@ It must include:
 
 Keep it concise. Detailed rules belong in linked documents.
 
-## Stage 4: Generate `docs/ARCHITECTURE.md`
+## Stage 4: Maintain the canonical architecture document
 
 Include:
 
@@ -205,9 +216,13 @@ Include:
 
 Only list commands that exist or are explicitly proposed.
 
-## Stage 8: Install Shared Skills
+## Stage 8: Reference shared skills
 
-Add or reference:
+Prefer references to already available skills. Install repository-local
+copies only when requested. For Codex, use `.agents/skills/<name>/SKILL.md`
+and preserve supporting resources. Avoid duplicating a globally managed copy.
+
+Reference relevant available workflows:
 
 - `technical-solution-workflow`
 - `coding-standards`
@@ -252,7 +267,7 @@ Present:
 
 ## Approval Gate
 
-Do not commit or publish generated standards unless the user explicitly asks to save or upload them.
+A request to save files authorizes local output. Commit, push or open a PR only when the user authorizes that action.
 
 When publishing to GitHub:
 

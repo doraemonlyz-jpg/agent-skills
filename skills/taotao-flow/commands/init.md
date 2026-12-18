@@ -30,10 +30,10 @@
 
 ## Step 3 — 工具链检查（只提示，不自动安装）
 
-1. 第三方 skill：`bash $FLOW_ROOT/scripts/fetch-deps.sh --check`。缺失时直接运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh` 拉取（先告诉用户会从 GitHub 拉 4 个仓库到 `~/.taotao/vendor`）。
+1. 第三方 skill：`bash $FLOW_ROOT/scripts/fetch-deps.sh --check`。缺失时说明可用 `bash "$FLOW_ROOT/scripts/fetch-deps.sh"` 从 GitHub 拉取四个锁定仓库到 `~/.taotao/vendor`。仅按用户明确请求安装。
 2. 兄弟 skill：`$SKILLS_DIR` 下 taotao-prd / clarify / go-standards / review / tdd / debug / impact / mock / humanize / contract 是否齐全。
 3. 本机工具：`go`、`gopls`（必需，gopls MCP 与 LSP 都靠它）、`golangci-lint`、`gosec`、`govulncheck`、`mockery`、`prism`（可选）。缺什么给出 `$FLOW_ROOT/deps.lock.json` 里的安装命令，并说明缺了会降级成什么。
-4. MCP：当前会话能否看到 gopls MCP 工具（`go_workspace` / `go_search` 等）和 Notion MCP。没有就提示 agent-skills 仓库的 `setup/install-taotao.sh --setup-mcp`。
+4. MCP：当前会话能否看到 gopls MCP 工具（`go_workspace` / `go_search` 等）和 Notion MCP。不可用时优先使用已安装的 gopls CLI（也检查 `~/go/bin/gopls`）、现有索引或文本查询，以及宿主已有的 Notion 连接器。不要自动改全局配置。
 5. 运行 `python3 $SKILLS_DIR/taotao-go-standards/detect.py "$PROJECT_ROOT"`，告诉用户识别到的 Go 版本、框架和各阶段会加载的 samber skill。
 
 ## Step 4 — 收尾

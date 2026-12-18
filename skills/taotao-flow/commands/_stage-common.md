@@ -6,11 +6,7 @@
 
 1. 读 `workflow.config.yaml`（不存在就用 `$FLOW_ROOT/project-types.yaml` 的默认值），得到 `$PROJECT_TYPE` 和本阶段的 `input`、`output`、`inputSlot`。
 2. 确定需求名 `$FEATURE`（`$ARGUMENTS` 中指定的，或 `docs/features/active/` 下最近修改的目录；tt:ard 首次落盘前和用户确认）。
-3. 记录开始时间（输出不展示给用户）：
-   ```bash
-   python3 "$FLOW_ROOT/scripts/eval-log.py" start --feature "$FEATURE" --stage <阶段>
-   ```
-   tt:ard 在需求名确定之前先记下当前时间，确定后再补调 start。
+3. 将本地开始时间（YYYY-MM-DD HH:MM:SS）暂记在上下文，记作 `$START`。确认前不调用日志脚本。
 
 ## 通用 B — 执行 input skill
 
@@ -30,18 +26,13 @@
 
 ## 通用 D — 记录人工介入
 
-本阶段中，AI 提问且用户给出实质回答（不是"确认/OK/继续"）时，记一条：
-
-```bash
-python3 "$FLOW_ROOT/scripts/eval-log.py" note --feature "$FEATURE" --stage <阶段> \
-  --type <adjust|supplement|correct|clarify> --q "<问题>" --a "<用户回答摘要>" --action "<AI 随后做了什么>"
-```
+每次实质反馈只在上下文暂记介入类型（adjust、supplement、correct、clarify）。不保存问答内容、个人信息或凭据。取消或只读时丢弃。确认保存对应阶段产物后，才按已记录的类型逐条调用 `eval-log.py note --feature "$FEATURE" --stage <阶段> --type <类型>`，不传问答参数。
 
 ## 通用 E — 润色、确认、落盘
 
 1. 按 `taotao-humanize` 处理全文。
 2. 🛑 输出完整文档，等用户确认；有修改意见就改完再输出一遍。确认前不写任何文件。
-3. 写入 `docs/features/active/$FEATURE/<文档名>`，输出「已落盘 → <路径>」。
+3. 确认后执行 `python3 "$FLOW_ROOT/scripts/eval-log.py" start --feature "$FEATURE" --stage <阶段> --started-at "$START"`，按通用 D 补记介入类型。若没有可靠开始时间，省略 `--started-at` 并注明计时不完整。写入 `docs/features/active/$FEATURE/<文档名>`，输出「已落盘 → <路径>」。
 4. Claude Code 下，写入 ARD/Design 会由 hook 自动提醒执行对应门禁钩子；其他环境由命令文件显式 Read 钩子。
 5. 更新 `progress.md`：本阶段 ✅（填今天），下一阶段 🔄。
 6. 记录确认：

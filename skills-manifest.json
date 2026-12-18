@@ -4,7 +4,7 @@
     {
       "name": "coding-standards",
       "path": "skills/coding-standards",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "targets": [
         "codex",
         "claude"
@@ -25,7 +25,7 @@
     {
       "name": "context-handoff",
       "path": "skills/context-handoff",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "targets": [
         "codex",
         "claude"
@@ -36,7 +36,7 @@
     {
       "name": "delivery-plan-bootstrap",
       "path": "skills/delivery-plan-bootstrap",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "targets": [
         "codex"
       ],
@@ -48,7 +48,7 @@
     {
       "name": "first-principles-analysis",
       "path": "skills/first-principles-analysis",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "targets": [
         "codex",
         "claude"
@@ -59,7 +59,7 @@
     {
       "name": "gated-delivery-workflow",
       "path": "skills/gated-delivery-workflow",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "targets": [
         "codex"
       ],
@@ -80,7 +80,7 @@
     {
       "name": "interview-me",
       "path": "skills/interview-me",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "targets": [
         "codex",
         "claude"
@@ -91,7 +91,7 @@
     {
       "name": "project-engineering-standards-bootstrap",
       "path": "skills/project-engineering-standards-bootstrap",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "targets": [
         "codex",
         "claude"
@@ -102,7 +102,7 @@
     {
       "name": "technical-solution-workflow",
       "path": "skills/technical-solution-workflow",
-      "version": "1.4.2",
+      "version": "1.4.3",
       "targets": [
         "codex",
         "claude"

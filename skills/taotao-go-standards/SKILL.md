@@ -1,12 +1,14 @@
 ---
 name: taotao-go-standards
-description: 识别当前 Go 项目的 Go 版本、Web/RPC 框架、ORM、测试与日志库，按研发阶段挑出该加载的 samber/cc-skills-golang 规范（code-style、error-handling、context、concurrency、grpc、database、testing、security 等），让写代码和审代码时用对版本特性和项目惯例。被 taotao-flow 的 tt:impl、tt:cr、tt:test 调用；用户问"这个项目该遵循哪些 Go 规范""Go 1.22 有什么要注意的""按项目规范写"时也应使用。相当于 soda 里 vue-standards-detector 的 Go 版本。
+description: 在 tt:impl、tt:cr、tt:test 中或明确需要识别 Go 项目规范时，解析 go.mod、框架与依赖并匹配阶段所需的 Go 规范。通用工程规范和非 Go 任务不触发。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   short-description: Go 规范检测：go.mod → samber 规范
 ---
 
 # taotao-go-standards — Go 规范检测器
+
+单独调用时把目标模块的 go.mod 所在目录作为 `$PROJECT_ROOT`。多个模块时按用户指定的包定位，缺少模块信息时不推断版本。
 
 ## Step 1 — 检测
 

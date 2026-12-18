@@ -1,12 +1,14 @@
 ---
 name: taotao-tdd
-description: Go 测试驱动开发：先写失败的表驱动测试（RED），再写最少代码让它通过（GREEN），最后重构（REFACTOR）。以 superpowers 的 test-driven-development 为方法内核、samber 的 golang-testing 为 Go 约定。被 taotao-flow 的 tt:test、tt:impl、tt:fix 调用；用户说"先写测试""TDD""给这个函数补单测""怎么测这段 Go 代码""帮我 mock 掉下游"时也应使用。
+description: 在 tt:test、tt:impl、tt:fix 中或单独为 Go 代码设计测试、补单测、实施测试驱动开发时使用。仅生成测试替身交给 taotao-mock。非 Go 测试不触发。
 metadata:
-  version: 2.1.0
+  version: 2.1.1
   short-description: Go 测试驱动（TDD 适配层）
 ---
 
 # taotao-tdd — Go 测试驱动（适配层）
+
+单独使用时只按请求设计或补测。咨询和只读审查不改文件、不跑测试。仅在明确执行对应 tt 命令并获准写入时记录流程证据。
 
 `$VENDOR` = `${TAOTAO_VENDOR:-~/.taotao/vendor}`。
 

@@ -1,12 +1,14 @@
 ---
 name: taotao-mock
-description: 为 Go 后端生成测试替身与 mock 服务：单测里的接口替身（手写 fake / mockery / gomock）、下游 HTTP 依赖的 httptest 假服务、按 OpenAPI 契约起的 Prism mock 服务、RPC 下游的接口级 fake，并覆盖正常/空/错误码/超时场景。被 taotao-flow 的 tt:mock 与 taotao-contract 调用；用户说"帮我 mock 一下这个接口""下游还没好怎么联调""生成 mock""给这个 interface 做个假实现"时也应使用。替代 soda 依赖的 mock-api。
+description: 在 tt:mock、契约测试环节或用户明确要求生成 Go 接口替身、httptest 假服务、RPC fake 或 OpenAPI mock 服务时使用。仅咨询时说明做法。常规补测试不触发。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   short-description: Go mock 工具箱
 ---
 
 # taotao-mock — Go mock 工具箱
+
+仅咨询时给出可选方案和示例，不改文件、不启动服务。生成测试替身时优先用已有依赖。仅在用户要求可运行服务时配置启动方式，启动前确认授权范围和端口，默认仅监听回环地址。不要自动下载依赖。
 
 ## Step 1 — 判断场景
 
@@ -65,19 +67,19 @@ t.Cleanup(srv.Close)
 **Prism**：
 
 ```bash
-npx @stoplight/prism-cli mock api/openapi.yaml -p 4010          # 静态示例
-npx @stoplight/prism-cli mock api/openapi.yaml -p 4010 -d       # 动态数据
+prism mock api/openapi.yaml -h 127.0.0.1 -p 4010     # 仅使用已安装的 Prism
+prism mock api/openapi.yaml -h 127.0.0.1 -p 4010 -d  # 动态数据
 # 强制某个响应码：curl -H 'Prefer: code=500' http://127.0.0.1:4010/api/v1/order/cancel
 ```
 
-把启动命令写进 Makefile（如 `make mock-server`），不要只留在对话里。
+仅按用户要求将启动命令写入 Makefile 或 README。
 
 ## Step 3 — 约束
 
 - 有契约文件就从契约生成，不手写字段；没有契约时字段以 Design 的接口定义为准；
 - 至少覆盖：正常、空数据、业务错误码、超时/5xx；
 - mock 代码与生产代码隔离：放 `_test.go`、`internal/mocks/`（只被测试 import），或用 build tag；mock 服务不进入生产构建与部署；
-- 生成后跑一遍使用它的测试或 curl 一次 mock 服务，附结果。
+- 生成后在授权范围内运行测试，或对已启动的本地 mock 服务做一次请求，附结果。临时服务验证完即关闭，无法执行时标明未验证。
 
 ## Step 4 — 输出
 
