@@ -2,6 +2,8 @@
 
 Reusable engineering skills and explicitly separated project-specific skills.
 
+[中文使用手册 · 27 个技能的用途、触发方式和示例](docs/codex-skills-guide.zh-CN.md)
+
 ## Codex personal profile
 
 The [Codex review](docs/codex-skill-review.md) explains the responsibilities and
