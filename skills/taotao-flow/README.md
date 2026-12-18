@@ -12,6 +12,10 @@ PRD ─▶ tt:ard ─▶ tt:design ─▶ tt:plan ─▶ tt:test ─▶ tt:impl 
 
 ## 安装
 
+**仅使用 Codex** 时，在仓库根目录执行 `python3 scripts/install_codex.py --with-deps`，装齐 27 个个人技能并恢复 4 个锁定依赖。详见[换机与更新说明](../../docs/codex-skills-guide.zh-CN.md#安装范围与核对)。以下是多客户端安装方式，两种方式选其一。
+
+### 多客户端安装
+
 ```bash
 git clone https://github.com/doraemonlyz-jpg/agent-skills.git ~/Projects/agent-skills && cd ~/Projects/agent-skills
 setup/install-taotao.sh              # taotao-* 软链接 + 拉取第三方到 ~/.taotao/vendor + 生成 /tt:* 命令
@@ -86,7 +90,14 @@ tt:archive <需求名> → tt:eval
 | dlinter | 本地：golangci-lint + gosec（高危硬失败）+ govulncheck（命中硬失败），结果写 `.taotao/last-check.json` 由门禁读取；公司规则仍可在 `tt:cr --full` 里可选调用 dlinter | go-check.sh / taotao-review |
 | great-ui-plus（跨阶段切片） | 后端版：契约优先 | taotao-contract |
 
-superpowers **不全局暴露**：它的 `using-superpowers` / `brainstorming` 会自动接管所有开发任务，和 tt 流程抢主导权，所以只由适配层按路径读取，并在各适配层中写明覆盖了它的哪些步骤（保存位置、交接、分支收尾时机）。samber 的 Go 规范则全局暴露，日常写 Go 时也会自动触发。
+superpowers **不全局暴露**：它的 `using-superpowers` / `brainstorming` 会自动接管所有开发任务，和 tt 流程抢主导权，所以只由适配层按路径读取，并在各适配层中写明覆盖了它的哪些步骤（保存位置、交接、分支收尾时机）。上面的多客户端安装器还可全局暴露 samber 的 Go 规范。仅用 Codex 安装器时，这 4 份第三方资料均由当前技能按需读取。
+
+## 任务评审与复审
+
+- `tt:impl` 在实施、每项任务和每轮修复开始前保留独立基线。即使不允许提交，也能按文件核对 HEAD、暂存区、工作区和未跟踪文件。评审时不改变真实暂存区。
+- `tt:cr --recheck` 逐项判断原意见是否成立、是否已修复，并检查本轮修复引入的新问题。缺少可信基线时回到完整审查。指定 PR 或只读评审不会写本地快照和放行记录。
+- `scripts/review-scope.py` 在 `.taotao/reviews/` 留下工作区专用的快照记录和可选差异。Git 会将未忽略的本地改动存为未提交对象。差异可能含内部源码，不对外传输。对象被回收、分支切换或工作区移动后，重新建立基线。
+- `tt:fix` 对确认独立的多个故障可并行取证。共享依赖、可能同源或相互影响时串行排查。修改和验证仍由主会话统一安排。
 
 ## 目录结构
 

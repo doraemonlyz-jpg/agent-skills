@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cr-missing-red
+expected_outcome: |
+  在 cr.tdd_gate 为 block 时，只有实现后补测仍为 TDD 未验证，拒绝补造红灯或放行。

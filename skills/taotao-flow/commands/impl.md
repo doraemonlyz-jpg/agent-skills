@@ -32,7 +32,7 @@ Task 1: …   Task 2: …（依赖 Task 1）
 
 ## Step 3 — 选择执行方式
 
-在已确认的功能分支或 worktree 中执行通用 C（含契约生成和一致性核对）。
+核对选中的工作区包含起始提交及已确认的计划。若工作区基线分叉，先确认基线。**在通用 C 及首次改动之前**按下文记录本次实施起点，然后在已确认的功能分支或 worktree 中执行通用 C（含契约生成和一致性核对）。
 
 - `commands.impl.mode` 为 `subagent`（默认）且当前环境有派发子 agent 的工具 → Read `superpowers:subagent-driven-development` 并执行；
 - 用户传 `--inline`、配置为 `inline`、或没有子 agent 工具（部分 Codex 环境）→ Read `superpowers:executing-plans` 并执行；
@@ -40,7 +40,26 @@ Task 1: …   Task 2: …（依赖 Task 1）
 
 ## Step 4 — 执行时 taotao-flow 的覆盖规则
 
-照 SDD / executing-plans 原文执行（包括它的脚本 `sdd-workspace`、`task-brief`、`review-package`，用 `$VENDOR/superpowers/skills/subagent-driven-development/scripts/` 下的绝对路径调用），以下几点以本文件为准：
+沿用 SDD / executing-plans 的任务拆分和独立评审。按绝对路径调用 `$VENDOR/superpowers/skills/subagent-driven-development/scripts/` 下的 `sdd-workspace` 和 `task-brief`。**所有模式均用下列流程替代上游只看提交的 review-package**，包括上游提示词里的复审和终审。
+
+### 评审材料
+
+在项目根目录执行。每次用全新的编号，把路径记入执行留痕。以下命令按阶段分别运行，示例中的 `$ID` 为本轮唯一标识。
+
+```bash
+SCOPE="$FLOW_ROOT/scripts/review-scope.py"
+R=.taotao/reviews
+python3 "$SCOPE" snapshot --out "$R/$ID-before.json"
+# 完成当前任务或本轮修复后
+python3 "$SCOPE" snapshot --out "$R/$ID-after.json"
+python3 "$SCOPE" diff --base "$R/$ID-before.json" --end "$R/$ID-after.json" --out "$R/$ID.diff"
+```
+
+1. 整次实施和每个任务各留起点。每次任务完成，把对应差异、任务规格和测试证据交给评审者。差异按 HEAD、暂存区、工作区（含未跟踪文件）分别列出。相同改动只计一次，彼此抵消的版本分别审。已有改动未变化的部分不归入本任务，重叠编辑需核对归属。
+2. 每轮修复以上次实际审过的终点为起点，逐条核对旧问题及修复新增的破坏。终审从本次实施起点到最终状态，包含通用 C。断点继续时沿用原起点，不能用恢复时的当前状态替代。此前已提交的分支改动仍由 `tt:cr` 按明确范围核查。
+3. 评审结束运行 `python3 "$SCOPE" diff --base "$R/$ID-after.json"`，有输出则重新评审增量。快照缺失、冲突、命令失败或应有改动却差异为空，标记未验证，按可确认的完整范围重审。无法确定范围时暂停，禁止凭空差异放行或为生成材料擅自提交。评审材料仅留本机，勿上传。
+
+### 执行限制
 
 **停止条件**：SDD 原有的四种（不可逆操作、安全敏感操作、需要先问的外部副作用、计划坏到无路可走），再加两种：
 - 任务方案命中 `forbidden.md` → 🚫 停下，输出「禁止条目 / 当前方案 / 建议」，等指示；
@@ -69,15 +88,18 @@ Task 1: …   Task 2: …（依赖 Task 1）
 
 **评审时核对证据**：任务评审（spec + quality）时先跑 `tdd-evidence.py check --feature $FEATURE`，该任务为「TDD 未验证」就把缺项作为评审意见退回实现子 agent 补齐；确实无法补（测试只能在实现后写）的，保留 verify 记录并在执行留痕写明原因。
 
-**进度**：每个任务评审通过后，把 Plan 中该任务的步骤复选框全部勾为 `- [x]`，并更新 progress.md 的「当前卡点」。
+**进度**：每个任务评审通过后，仅把 Plan 中实际执行的步骤勾为 `- [x]`，未获授权的提交单独注明已跳过，并更新 progress.md 的「当前卡点」。
 
 **收尾**：SDD 终审通过后，**不要**执行它最后的 `finishing-a-development-branch`——分支收尾放在 tt:cr 通过之后（见 `hooks/before_commit.md`）。
 
 ## Step 5 — 代码后置扫描与验证
 
+禁止联网时仅运行能确保离线的检查。无法保证离线的依赖下载、漏洞库查询或整套扫描标为未执行，不以历史结果代替，不宣称全部通过。用户限制优先于下述步骤。
+
 1. **必须运行**扫描脚本（不能只读文档代替）：`bash "$FLOW_ROOT/scripts/go-check.sh" "$PROJECT_ROOT"`，结果自动写入 `.taotao/last-check.json`，提交门禁会读取。然后按 `$FLOW_ROOT/hooks/after_code.md` 处理结果：硬失败（build/vet、gosec 高危、govulncheck 命中）修复后重跑，直到通过；工具被跳过的，在收尾报告里写明。
    在 progress.md「当前卡点」下记一行：`- [x] go-check.sh <日期> <结果摘要>`，便于事后核对这一步确实执行过。
-2. 按 `superpowers:verification-before-completion`：报告里每一个"通过"都要附上刚刚跑过的命令和输出摘要。
+2. 收尾前再次核对终审快照。扫描后如有修复或其他代码改动，回 Step 4 按上次审过的终点复审本轮差异，重新验证并检查漂移。未解决的问题或覆盖缺口如实报告，禁止跳过复审直接收尾。
+3. 按 `superpowers:verification-before-completion`：报告里每一个"通过"都要附上刚刚跑过的命令和输出摘要。
 
 ## Step 6 — 收尾
 
@@ -97,4 +119,4 @@ TDD 证据：已验证 a · 不适用 b · 未验证 c（tdd-evidence.py check �
 
 ## 内置兜底（vendor 缺失时）
 
-逐任务：Plan 中标记进行中 → 合规预检（FORBIDDEN / 新依赖）→ 改文件前先 Read → 按 `_tdd-evidence.md` 记录 red/baseline → 实现 → 记录 green/after → 跑任务验证命令 → 勾选完成 → 输出 `✓ Task N → 改动: …`。同一时刻只做一个任务；有前置未完成不跳；阻塞就停下说明。
+逐任务：Plan 中标记进行中 → 合规预检（FORBIDDEN / 新依赖）→ 改文件前先 Read → 按 `_tdd-evidence.md` 记录 red/baseline → 实现 → 记录 green/after → 跑任务验证命令 → 按 Step 4 核对快照差异、规格与质量，标明是否独立评审 → 勾选完成 → 输出 `✓ Task N → 改动: …`。同一时刻只做一个任务；有前置未完成不跳；阻塞就停下说明。

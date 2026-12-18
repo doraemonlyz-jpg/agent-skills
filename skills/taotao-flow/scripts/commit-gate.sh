@@ -17,12 +17,13 @@ while [ $# -gt 0 ]; do
   shift
 done
 ROOT="${ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)}"
+SCOPE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/review-scope.py"
 cd "$ROOT" || { echo '{"verdict":"block_gate_error","error":"无法进入项目目录"}'; exit 0; }
 
-python3 - "$ROOT" "$RANGE" "$FEATURE" <<'PY' || echo '{"verdict":"block_gate_error","error":"门禁脚本异常退出"}'
+python3 - "$(pwd -P)" "$RANGE" "$FEATURE" "$SCOPE" <<'PY' || echo '{"verdict":"block_gate_error","error":"门禁脚本异常退出"}'
 import glob, json, os, re, subprocess, sys, traceback
 
-root, rng, feature = sys.argv[1], sys.argv[2], sys.argv[3]
+root, rng, feature, scope_tool = sys.argv[1:]
 SEC_TOOLS = ("gosec", "govulncheck")
 HARD_TOOLS = ("build", "vet")
 
@@ -90,13 +91,40 @@ def main():
             res["cr_problems"].append(f"{res['cr_path']}: result 非法（{cr.get('result')!r}）")
         if cr.get("commitReady") is False and result != "fail":
             res["cr_problems"].append(f"{res['cr_path']}: commitReady=false")
-        reviewed = cr.get("files") or []
-        if isinstance(reviewed, dict):
-            reviewed = sum(reviewed.values(), [])
         hc = cr.get("headCommit") or ""
-        since = set(sh("git", "diff", "--name-only", f"{hc}..HEAD").split()) if hc and hc != head else set()
-        since |= set(sh("git", "diff", "--name-only", "HEAD").split())          # 已暂存 + 未暂存
-        res["scope"] = {"cr_head": hc, "changed_after_cr": sorted(f for f in since if f.endswith(".go"))}
+        if "reviewSnapshot" in cr:
+            # A reviewed worktree may be staged and committed without changing
+            # its contents. Any new edit, including a staged-only edit, counts.
+            baseline = cr["reviewSnapshot"]
+            since = set()
+            if not isinstance(baseline, str) or not re.fullmatch(r"\.taotao/reviews/[^/]+\.json", baseline):
+                res["cr_problems"].append("reviewSnapshot 路径无效")
+            else:
+                command = [sys.executable, scope_tool, "changed", "--base", baseline, "--head", hc]
+                if rng:
+                    pushed = rng.rsplit("..", 1)[-1]
+                    if sh("git", "rev-parse", "--verify", "--end-of-options",
+                          pushed + "^{commit}").strip() != sh("git", "rev-parse", "HEAD").strip():
+                        res["cr_problems"].append("待推送版本与当前工作区不符，请单独评审")
+                    command.append("--pushing")
+                check = subprocess.run(command, cwd=root, capture_output=True)
+                if check.returncode:
+                    res["cr_problems"].append("评审快照失效，请重新执行 tt:cr --full")
+                else:
+                    since.update(json.loads(check.stdout))
+            since = {p for p in since if p.endswith((".go", ".mod", ".sum", ".sql", ".proto",
+                                                    ".thrift", ".yaml", ".yml", ".toml", ".json"))}
+        else:
+            # Legacy records lack an index/worktree snapshot. Be conservative.
+            since = set()
+            comparisons = [["diff", "--name-only", "-z", "--cached"], ["diff", "--name-only", "-z"],
+                           ["ls-files", "-z", "--others", "--exclude-standard"]]
+            if hc and hc != head:
+                comparisons.append(["diff", "--name-only", "-z", f"{hc}..HEAD"])
+            for args in comparisons:
+                names = subprocess.check_output(["git", *args], cwd=root).split(b"\0")
+                since.update(os.fsdecode(name) for name in names if name.endswith(b".go"))
+        res["scope"] = {"cr_head": hc, "changed_after_cr": sorted(since)}
     if invalid and not chosen:
         res["cr_problems"] += invalid
 

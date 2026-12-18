@@ -5,9 +5,9 @@
     {
       "name": "superpowers",
       "repo": "https://github.com/obra/superpowers.git",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "license": "MIT",
-      "used_for": "brainstorming / writing-plans / subagent-driven-development / executing-plans / test-driven-development / systematic-debugging / requesting-code-review / verification-before-completion / using-git-worktrees / finishing-a-development-branch",
+      "used_for": "brainstorming / writing-plans / subagent-driven-development / executing-plans / test-driven-development / systematic-debugging / requesting-code-review / receiving-code-review / dispatching-parallel-agents / verification-before-completion / using-git-worktrees / finishing-a-development-branch",
       "expose": false,
       "_why_not_exposed": "它的 using-superpowers 与 brainstorming 会自动接管所有开发任务，和 tt:* 流程抢主导权；只由 taotao 适配层按路径读取"
     },

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the complete personal Codex profile from this checkout, offline."""
+"""Install the complete personal Codex profile from this checkout. Offline by default."""
 
 import argparse
 from pathlib import Path
@@ -10,9 +10,31 @@ if sys.version_info < (3, 11):
 
 sys.dont_write_bytecode = True
 
+from codex_deps import install_dependencies, plan_dependencies
 from codex_profile import ROOT, configured, inventory
 from skillctl import (SkillManager, SkillSpec, SkillctlError, ensure_within_repo,
                       parse_frontmatter, path_exists, tree_hash)
+
+
+# Unmanaged Codex copies from 92f781a, before this toolchain upgrade.
+LEGACY_HASHES = {
+    "taotao-debug": "2c19c803613a80011d707cc57e27d97886fd5e0bad4df482d4dabc60b9980056",
+    "taotao-review": "86a252cd74f69e1bb421c230eb8c7f4a3319feda36a5b747cd481d04bee8edb8",
+    "taotao-flow": "a496834f3d8bb0c9a6d1d44ee501e6c0248a699627753c444399d581f0bbc5d6",
+}
+
+
+class CodexManager(SkillManager):
+    """Let both preflight passes migrate a known snapshot through the normal backup path."""
+
+    def _preflight_replace(self, destination, source, mode, record, force):
+        legacy = LEGACY_HASHES.get(destination.name)
+        if (legacy and record is None and mode == "stable"
+                and destination == self.destination("codex", destination.name)
+                and not destination.is_symlink() and destination.is_dir()
+                and tree_hash(destination) == legacy):
+            record = {"installed_hash": legacy}
+        return super()._preflight_replace(destination, source, mode, record, force)
 
 
 def profile_sources(manager):
@@ -85,14 +107,24 @@ def main():
     parser.add_argument("--home", type=Path, default=Path.home(),
                         help="home directory containing .codex (default: current user)")
     parser.add_argument("--dry-run", action="store_true", help="check and print the plan only")
+    parser.add_argument("--with-deps", action="store_true",
+                        help="also restore the locked taotao references under HOME/.taotao/vendor")
+    parser.add_argument("--deps-from", type=Path, metavar="DIR",
+                        help="with --with-deps, fetch offline from Git repositories in DIR/<name>")
     args = parser.parse_args()
+    if args.deps_from is not None and not args.with_deps:
+        parser.error("--deps-from requires --with-deps")
     try:
-        manager = SkillManager(ROOT, args.home)
+        manager = CodexManager(ROOT, args.home)
         active = profile_sources(manager)
         pending = preflight(manager, active)
+        if args.with_deps:
+            deps = plan_dependencies(manager.repo, manager.home, args.deps_from)
         if args.dry_run:
             print(f"Dry run: {len(active)} checked, {len(pending)} pending. No files changed.")
             return 0
+        if args.with_deps:
+            install_dependencies(deps)
         if pending:
             manager.install(pending, "codex", "stable", force=False, include_project=False)
         for name, rule in active.items():

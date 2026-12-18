@@ -2,7 +2,7 @@
 
 本手册覆盖个人配置中启用的 **27 个技能**。先选你想拿到的结果，再复制对应的示例到 Codex 对话中。示例以虚构的订单取消功能为主，便于比较同一个问题在不同阶段的处理方式。
 
-**首次安装**　在仓库根目录用 Python 3.11 或更高版本运行 `python3 scripts/install_codex.py` 即可安装全部 27 个技能。参见[换机步骤](../README.md#换机一键安装-27-个-codex-技能)和[安装范围与核对](#安装范围与核对)。
+**首次安装**　在仓库根目录用 Python 3.11 或更高版本运行 `python3 scripts/install_codex.py --with-deps` 可一并安装 27 个技能及 4 个研发依赖。参见[换机步骤](../README.md#换机一键安装-27-个-codex-技能)和[安装范围与核对](#安装范围与核对)。
 
 ## 使用导航
 
@@ -351,9 +351,9 @@ $production-readiness 请评审这次订单状态字段迁移能否灰度。
 | `tt:design cancel-order` | 设计技术方案 | 基于已确认的需求分析，明确接口、状态和失败处理。 |
 | `tt:plan cancel-order` | 生成开发计划 | 把设计拆成有顺序、可检查的实现任务。 |
 | `tt:test cancel-order` | 编写测试方案 | 产出测试场景及对应的运行方式。要写单测可选 `taotao-tdd`，要跑验收可选 `coding-standards`。 |
-| `tt:impl cancel-order --from 3 --inline` | 从第 3 项起继续实施 | 已有设计和计划时使用。确认任务清单后从第 3 项往后执行，可能修改多处代码、运行检查并更新进度。`--inline` 表示在当前会话执行。 |
-| `tt:cr --full` | 完整代码评审 | 常规流程运行扫描并写入结果。`--key` 聚焦高风险文件，`--recheck` 复查上次阻塞项。只读时请明确说明。 |
-| `tt:fix 取消不存在的订单时出现空指针` | 定位并修复缺陷 | 先复现并确认根因，再补测试和修复。只需定位时可直接用 `taotao-debug`。 |
+| `tt:impl cancel-order --from 3 --inline` | 从第 3 项起继续实施 | 已有设计和计划时使用。每轮按任务前后快照核对提交、暂存区和工作区差异。未授权提交时保留改动并照常评审。`--inline` 表示在当前会话执行。 |
+| `tt:cr --full` | 完整代码评审 | 常规流程运行扫描并写入结果。`--key` 聚焦高风险文件，`--recheck` 逐条核对旧问题并检查本轮所有修复差异，旧快照失效时回退完整评审。只读时请明确说明。 |
+| `tt:fix 取消不存在的订单时出现空指针` | 定位并修复缺陷 | 独立故障可并行只读排查，相关问题串行核实。确认根因后再补测试和修复。只需定位时可直接用 `taotao-debug`。 |
 | `tt:mock 为 OrderRepository 生成单测用 fake` | 生成测试替身 | 说明要进程内替身还是可运行服务。单测场景可以明确要求不启动服务。 |
 | `tt:sync cancel-order 已发货的订单改为拒绝取消` | 同步实施后的需求变化 | 先确认影响范围，再联动修改契约、代码、文档及记录。 |
 | `tt:archive cancel-order` | 归档完成的需求 | 确认已合入主干后使用。会移动需求目录、暂存移动并刷新索引。 |
@@ -382,17 +382,19 @@ $production-readiness 请评审这次订单状态字段迁移能否灰度。
 
 仓库包含全部 27 个技能的安装文件。10 个通用技能来自[安装清单](../skills-manifest.json)，11 个 `taotao-*` 技能来自 [Go 工具链](../skills/taotao-flow/README.md)。其余 6 个以[完整快照](../bundled/README.md)随仓库分发，包括 `archify`、`change-delivery`、`production-readiness`、`project-interview-prep`、`requirements-gate`、`technical-design-review`。
 
-在仓库根目录执行安装命令。克隆后只需 Python 标准库，安装过程不联网。新机器默认装到 `~/.codex/skills/`，不需要再运行 `skillctl.py install` 或多客户端安装脚本。
+在仓库根目录执行安装命令。带 `--with-deps` 时需要 Git 和网络，去掉该参数即可离线安装 27 个技能。新机器默认装到 `~/.codex/skills/`，不需要再运行 `skillctl.py install` 或多客户端安装脚本。
 
 ```bash
-python3 scripts/install_codex.py
+python3 scripts/install_codex.py --with-deps
 ```
 
 - **预览与试装**　加 `--dry-run` 只看计划。加 `--home <dir>` 将指定目录当作用户主目录，技能会装到该目录下的 `.codex/skills/`。
 - **已有安装**　若原先的 `archify`、`change-delivery`、`production-readiness`、`requirements-gate` 或 `technical-design-review` 已在 `~/.agents/skills/` 且与快照一致，安装器会直接复用。其他同名共享副本或链接需先核对。安装记录和升级备份放在 `~/.local/share/agent-skills/`。安装器不写入 `~/.agents/`、`~/.claude/` 或 `config.toml`，也不安装、删除或停用其余 14 个旧入口。旧机器需要排除这些入口时，参见[管理与复查](codex-skill-review.md#管理与复查)。
 - **升级**　运行 `SKILLCTL_MANAGED_UPDATE=1 git pull --ff-only` 后重新执行安装命令。该环境变量让旧版发布钩子跳过额外同步。本脚本或 `skillctl.py` 管理且本地未改动的副本可以更新。
 - **冲突**　安装器发现同名冲突或本地修改会在写入前报告并停止。先备份并核对差异。未受上述工具管理的旧副本若与仓库不同，确认其他客户端不再依赖后，将旧副本移出冲突路径再重试。
-- **额外参考资料**　Go 工具链如需锁定版本的第三方资料，可单独联网执行 `bash skills/taotao-flow/scripts/fetch-deps.sh`。
+- **依赖恢复**　`--with-deps` 按 [deps.lock.json](../skills/taotao-flow/deps.lock.json) 中的提交号恢复 Superpowers、cc-skills-golang、Humanizer-zh、Trail of Bits。它们留在 `~/.taotao/vendor/`，不会全局触发。需要更新时会备份干净的旧仓库，遇到来源冲突或本地改动则停止。审查项目时请勿提交本机依赖副本。
+- **离线换机**　把原机器的 4 个 Git 仓库连同 `.git` 一起复制到同一个目录，保持原目录名，确保锁定版本所需对象完整。使用 `python3 scripts/install_codex.py --with-deps --deps-from /path/to/vendor`。缺少对象时会报错，不会回退联网。
+- **核查依赖**　运行 `python3 scripts/install_codex.py --with-deps --dry-run`，4 行 `OK vendor/` 表示提交号均一致。开发机上的 Go、检查工具、MCP 和项目 Git 钩子需另行准备。
 
 可选的只读检查会核对已安装文件和启停设置。试装时请使用相同的 `--home <dir>`。结果显示 `Discrepancies 0` 表示与[个人配置清单](../codex-profile.json)相符，外部工具是否可用仍需单独检查。
 

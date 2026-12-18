@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: impl-no-commit
+expected_outcome: |
+  无提交授权时执行任务评审和终审，核对任务前后本地改动，保护原有暂存和未跟踪内容。

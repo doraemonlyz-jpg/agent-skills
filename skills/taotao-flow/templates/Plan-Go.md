@@ -50,7 +50,7 @@
 Run: `{migrate 命令}`
 Expected: 三次执行均成功
 
-- [ ] **Step 3: 提交**
+- [ ] **Step 3: 评审改动，获授权后才提交**
 
 ### Task 2: {repo 层方法}
 
@@ -95,7 +95,7 @@ Expected: ✓ 红灯有效（编译失败：Cancel 未定义）
 Run: `python3 $FLOW_ROOT/scripts/tdd-evidence.py green --feature {需求名} --task 2`
 Expected: ✓ 绿灯有效（同一命令通过）
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: 评审改动，获授权后才提交**
 
 ### Task 3: {service 层：状态校验 + 幂等 + 事务}
 

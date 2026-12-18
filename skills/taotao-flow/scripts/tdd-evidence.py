@@ -46,7 +46,8 @@ ENV_PATTERNS = [
     r"\[setup failed\]", r"directory not found", r"is not in std", r"go: command not found",
     r"command not found", r"no space left on device", r"too many open files",
 ]
-EXCLUDE = [":(exclude)docs/features", ":(exclude).taotao", ":(exclude).superpowers"]
+EXCLUDE = [":(exclude,glob)[d]ocs/features/**", ":(exclude,glob)[.]taotao/**",
+           ":(exclude,glob)[.]superpowers/**"]
 STEPS_RED_GREEN = ("red", "green")
 
 
@@ -71,8 +72,12 @@ def code_tree(root):
             with open(src, "rb") as a, open(idx, "wb") as b:
                 b.write(a.read())
         env = {**os.environ, "GIT_INDEX_FILE": idx}
-        subprocess.run(["git", "add", "-A", "--", ".", *EXCLUDE], cwd=root, capture_output=True, env=env)
-        return git(root, "write-tree", env=env)
+        added = subprocess.run(["git", "add", "-A", "--", ".", *EXCLUDE],
+                               cwd=root, capture_output=True, env=env)
+        tree = git(root, "write-tree", env=env) if added.returncode == 0 else ""
+        if not tree:
+            sys.exit("无法记录工作区代码状态，请检查 Git 索引和冲突后重试。")
+        return tree
 
 
 def feature_dir(root, feature):

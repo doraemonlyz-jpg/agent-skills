@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cr-recheck-cross-file
+expected_outcome: |
+  按上轮快照复核旧结论，发现修复引入的未跟踪文件有新阻断，保留失败状态。

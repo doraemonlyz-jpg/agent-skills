@@ -6,19 +6,19 @@ Reusable engineering skills and explicitly separated project-specific skills.
 
 ## 换机一键安装 27 个 Codex 技能
 
-准备好 Git 和 Python 3.11 或更高版本。已有仓库时，在仓库根目录只运行最后一行。
+准备好 Git 和 Python 3.11 或更高版本。已有最新仓库时，在仓库根目录只运行最后一行。
 
 ```bash
 git clone https://github.com/doraemonlyz-jpg/agent-skills.git
 cd agent-skills
-python3 scripts/install_codex.py
+python3 scripts/install_codex.py --with-deps
 ```
 
-克隆后安装只用 Python 标准库，无需联网。新机器会在 `~/.codex/skills/` 安装 10 个通用技能、11 个 `taotao-*` 技能和 [6 个完整快照](bundled/README.md)。安装状态记录在 `~/.local/share/agent-skills/`。安装器不写入 `~/.agents/`、`~/.claude/` 或 `config.toml`，不安装其余 14 个旧入口。
+该命令联网获取 [4 个固定版本的研发依赖](skills/taotao-flow/deps.lock.json)，保存到 `~/.taotao/vendor/` 供现有技能按需读取，不额外增加全局入口。只装 27 个技能时去掉 `--with-deps`，克隆后可以离线运行。新机器会在 `~/.codex/skills/` 安装 10 个通用技能、11 个 `taotao-*` 技能和 [6 个完整快照](bundled/README.md)。安装状态记录在 `~/.local/share/agent-skills/`。安装器不写入 `~/.agents/`、`~/.claude/` 或 `config.toml`，不安装其余 14 个旧入口。
 
 - **预览**　加 `--dry-run` 只看计划。用 `--home <dir>` 指定测试用的用户主目录。
-- **升级**　在仓库根目录运行 `SKILLCTL_MANAGED_UPDATE=1 git pull --ff-only` 跳过旧版自动同步，再运行 `python3 scripts/install_codex.py`。仅复用清单中原本位于 `~/.agents/skills/` 的 5 项相同副本。发现其他同名副本、链接冲突或本地修改时会在安装前停止。详见[升级与冲突处理](docs/codex-skills-guide.zh-CN.md#安装范围与核对)。
-- **运行依赖**　Archify 需要 Node.js 18 或更高版本，浏览器检查另需 Chrome。若需 Go 工具链的额外参考资料，可单独联网执行 `bash skills/taotao-flow/scripts/fetch-deps.sh`。
+- **升级**　在仓库根目录运行 `SKILLCTL_MANAGED_UPDATE=1 git pull --ff-only` 跳过旧版自动同步，再运行 `python3 scripts/install_codex.py --with-deps`。仅复用清单中原本位于 `~/.agents/skills/` 的 5 项相同副本。发现其他同名副本、链接冲突或本地修改时会在安装前停止。详见[升级与冲突处理](docs/codex-skills-guide.zh-CN.md#安装范围与核对)。
+- **运行依赖**　Archify 需要 Node.js 18 或更高版本，浏览器检查另需 Chrome。Go、扫描工具、MCP 和项目 Git 钩子按需单独配置。已有 4 份本地 Git 仓库时，可用 `--with-deps --deps-from /path/to/vendor` 离线恢复。
 
 ## Codex personal profile
 
@@ -57,7 +57,7 @@ Trail of Bits), fetched into `~/.taotao/vendor` rather than vendored here.
 - `taotao-prd`, `taotao-clarify`, `taotao-go-standards`, `taotao-review`, `taotao-tdd`, `taotao-debug`, `taotao-impact`,
   `taotao-mock`, `taotao-humanize`, `taotao-contract`: stage adapters it loads.
 
-The Codex installer above includes all 11 `taotao-*` skills. The separate
+The Codex installer above includes all 11 `taotao-*` skills. Use `--with-deps` for the pinned sources. The separate
 multi-client installer `setup/install-taotao.sh` links them, writes Claude and
 shared directories, fetches pinned dependencies and generates commands for
 Claude Code and Codex. These skills are excluded from `skills-manifest.json`.

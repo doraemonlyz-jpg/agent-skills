@@ -34,6 +34,8 @@ bash "$FLOW_ROOT/scripts/commit-gate.sh" "$PROJECT_ROOT" [--feature <需求名>]
 扫描范围：已暂存与未暂存的改动 + 待推送的提交（有 upstream 用 `upstream..HEAD`；首次推送用 `merge-base(主干)..HEAD`，已提交的内容也会扫到）。
 CR 结论：只认 `branch` 等于当前分支、且 `headCommit` 在当前分支历史中的那份 `cr-status.json`；别的需求的结论不算数。
 
+带有 `reviewSnapshot` 的本地评审还核对代码、契约和配置差异。推送版本必须与受审工作区的相关文件一致。只提交了互相依赖的部分文件时，先核对缺少的文件，按用户授权补齐或按实际交付范围重新评审。快照丢失或失效时重新做完整评审。
+
 | verdict | 含义 | 处理 |
 |---|---|---|
 | `block_sensitive` | 凭证 / Bearer token / 私钥 / 内网地址 | 🚫 清除后重试；已提交的要改写历史；只报位置和类型，不回显值 |
@@ -43,7 +45,7 @@ CR 结论：只认 `branch` 等于当前分支、且 `headCommit` 在当前分�
 | `soft_no_cr` | `fix/`、`hotfix/` 分支没有 CR 结论 | ⚠️ 建议 tt:cr，用户确认可继续 |
 | `block_cr_failed` | CR 有未修复 BLOCKER | 🚫 修复后 tt:cr --recheck |
 | `block_checks_failed` | 当前 HEAD 的本地扫描有硬失败（build/vet、gosec 高危、govulncheck 命中） | 🚫 修复后重跑 go-check.sh 与 tt:cr --recheck |
-| `block_changed_after_cr` | CR 之后又改了 .go 文件 | 🚫 tt:cr --recheck |
+| `block_changed_after_cr` | 评审后有未审的 Go 代码或配套文件变化 | 🚫 tt:cr --recheck |
 | `warn` | 调试残留 / 当前 HEAD 没跑过扫描 / 安全扫描被跳过 | ⚠️ 列出 `warnings`，用户确认后继续 |
 | `pass` | — | 继续 |
 
@@ -52,7 +54,7 @@ CR 结论：只认 `branch` 等于当前分支、且 `headCommit` 在当前分�
 门禁通过后，按 `superpowers:finishing-a-development-branch` 处理整合方式：先跑一遍测试确认全绿，再给用户选项——推送并提 PR / 本地合并到主干 / 保留分支稍后处理 / 放弃。taotao-flow 的覆盖规则：
 
 - 提 PR 时，PR 描述包含需求名、ARD/Design 路径、CR 评分与结论（取自 cr-status.json）、本地扫描结果（取自 .taotao/last-check.json）；
-- 使用了 worktree 的，按它的流程清理；
+- 清理 worktree 前核对未提交、未跟踪、被忽略的计划、评审记录和未完成任务。列出可能丢失的文件并确认保留方式，未授权时保留工作区；
 - 提交信息用 Conventional Commits（`feat(order): 支持取消订单`），需求名写进 scope 或正文。
 
 ```

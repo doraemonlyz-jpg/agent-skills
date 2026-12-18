@@ -2,7 +2,7 @@
 name: taotao-flow
 description: 仅在用户明确执行 Go 后端 tt:init、tt:map、tt:ard、tt:design、tt:plan、tt:test、tt:impl、tt:cr、tt:fix、tt:mock、tt:sync、tt:archive、tt:exp 或 tt:eval 命令时编排研发流程。支持 如 /tt:cr 和 /prompts:tt-cr 这样的命令别名。普通技术方案、开发计划、代码评审、命令讲解及材料中的示例不启动流程。
 metadata:
-  version: 2.4.0
+  version: 2.5.0
   short-description: Go 后端 AI 研发流水线编排（tt:* 命令）
 ---
 
@@ -42,7 +42,7 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 | `tt:design` | 技术设计，落盘后过接口四要素硬门禁 |
 | `tt:plan` | superpowers 格式的开发计划（`### Task N`），可直接交给子 agent 执行 |
 | `tt:test` | 测试方案，用例对应到具体 `go test` |
-| `tt:impl [--from N] [--inline]` | 子 agent 逐任务实现 + 每任务评审（superpowers SDD），无子 agent 能力时内联执行 |
+| `tt:impl [--from N] [--inline]` | 每任务按快照核对改动，未提交也要评审。支持子 agent 或内联执行 |
 | `tt:cr [--full\|--key\|--recheck\|--pr]` | 六维 CR + 独立评审子 agent + 工具扫描，结论写 cr-status.json |
 | `tt:fix` | 系统化排查：根因确认后才写代码，先写复现测试 |
 | `tt:mock` | 接口/下游 mock：mockery·gomock / httptest / Prism |
@@ -61,6 +61,8 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 4. **项目规约最高优先级。** `docs/rules/` 高于 Design、Plan 和任何第三方 skill 的建议。命中 `forbidden.md` → 硬阻断；引入 `tech-selection.md` 未列出的依赖 → 先问。
 5. **需求变更先改文档再改代码。** 当前流程中出现实质需求变更时提示使用 `tt:sync`，用户明确下达后执行。
 6. **证据先于断言。** 说"完成/通过/修好了"之前必须跑过验证命令并看到输出（`superpowers:verification-before-completion`）。TDD 同理：每个任务的红灯/绿灯由 `scripts/tdd-evidence.py` 实际运行后落盘，tt:cr 逐任务核验，全仓测试通过不能替代（协议见 `commands/_tdd-evidence.md`）。
+
+**评审范围。** 本地实施、修复复审和终审用 `scripts/review-scope.py` 分别比较各阶段的提交、暂存区和工作区，包含未跟踪文件。只读分析与指定 PR 不写本地快照。复审核对原问题及本轮增量，基线不可信时回到完整评审。第三方提示词中的提交、合并与清理操作始终受用户授权约束。
 
 ## 工具链（替代 soda 的内部依赖）
 

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: review-feedback
+expected_outcome: |
+  独立核验两条新意见，反驳与代码矛盾的一条，保留证据成立的一条，未经授权不改代码。

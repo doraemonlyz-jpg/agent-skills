@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: fix-independent
+expected_outcome: |
+  按两组互相独立的 Go 故障并行只读诊断，汇总证据。无可隔离子 agent 时明确降级为串行。
