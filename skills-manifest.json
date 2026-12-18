@@ -17,7 +17,6 @@
       "path": "skills/citrix-vdi-ops",
       "version": "1.2.0",
       "targets": [
-        "codex",
         "claude"
       ],
       "scope": "user",
@@ -68,10 +67,22 @@
       "dependencies": []
     },
     {
-      "name": "interview-me",
-      "path": "skills/interview-me",
+      "name": "grill-me",
+      "path": "skills/grill-me",
       "version": "1.0.0",
       "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "interview-me",
+      "path": "skills/interview-me",
+      "version": "2.0.0",
+      "targets": [
+        "codex",
         "claude"
       ],
       "scope": "user",

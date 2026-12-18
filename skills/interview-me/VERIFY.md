@@ -5,9 +5,9 @@ description: Drift-detection protocol for interview-me's --verify mode. Diffs a 
 
 # `--verify`: Spec Drift Detection Protocol
 
-Claude reads this file when `/interview-me --verify <spec-path>` is invoked, and when Resume step 2 ("re-validate against current codebase") needs to check whether code changes invalidated previous answers.
+Use this protocol for `--verify` and resume in both Codex and Claude Code. Apply the question, research and privacy rules in `SKILL.md` under Client capabilities.
 
-**Mode identity.** This is an **audit**, not an interview. It is report-first and may legitimately ask zero questions. The interview rule "every question must use AskUserQuestion" still applies to the questions you *do* ask, but "one question at a time" does not force you to serialize the report — findings are presented as a batch, then resolved individually.
+**Mode identity.** Report findings together before resolving them one question at a time. An audit may need zero questions.
 
 **Write safety — non-negotiable.** Steps 0 through 10 are **strictly read-only**. Do not call `Write` or `Edit` on any file until the user has explicitly chosen a follow-up in Step 11. The two exceptions, both of which happen only after the report is printed, are the claim-table backfill and the cache write (Step 12).
 
@@ -22,7 +22,7 @@ Claude reads this file when `/interview-me --verify <spec-path>` is invoked, and
 --verify --full <spec-path>   run the protocol, forcing a full scan
 ```
 
-1. Resolve `<spec-path>`. If the file does not exist, list `spec-*.md` files in the project root **and in `specs/`, `docs/specs/`, or `doc/specs/` if any exist**, then ask which one via AskUserQuestion. **Do not auto-discover** and pick one silently.
+1. Resolve `<spec-path>`. If the file does not exist, list `spec-*.md` files in the project root **and in `specs/`, `docs/specs/`, or `doc/specs/` if any exist**, then ask which one to use. **Do not auto-discover** and pick one silently.
 2. If the target is not a spec (source code, config, README), warn and confirm intent before proceeding.
 3. Record `isGitRepo` — `git rev-parse --is-inside-work-tree`. Everything about incremental scoping and rename detection degrades gracefully when this is false.
 
@@ -43,10 +43,10 @@ Read the spec in full. Then locate its state, **reading either filename**:
 If only the legacy `.interview-state.json` exists:
 
 1. Read it.
-2. Write durable keys to a new `.interview.json`.
-3. Write cache-shaped keys to a new `.verify-cache.json`.
+2. Separate durable and cache keys in memory.
+3. Defer writing `.interview.json` and any eligible `.verify-cache.json` until Step 12 after the report.
 4. **Leave the legacy file in place, untouched.** Never delete or rewrite it.
-5. Tell the user the migration happened, in one line.
+5. Report migration only after the new files are written.
 
 Legacy state files routinely lack keys that the skill documents — `previewUrl`, `sourceIssue`, `feedbackRounds`, `redTeamStatus`, `redTeamFindings` were all added after early state files were written. Treat every key as possibly absent and default it rather than failing.
 
@@ -117,7 +117,7 @@ git status --porcelain          # uncommitted work counts as changed
 
 ## Step 4 — Fork A (primed): verify the claims
 
-Launch a forked agent with the Task tool, `subagent_type: Explore`. It receives the claim table and nothing else about intent.
+Use a read-only agent with the claim table and nothing else about intent. If unavailable, verify the claims yourself and disclose the limitation.
 
 **Prompt contract — include all of this:**
 
@@ -160,7 +160,9 @@ Launch a forked agent with the Task tool, `subagent_type: Explore`. It receives 
 
 ## Step 5 — Fork B (blind): inventory what exists
 
-Launch a **second, separate** forked agent. **Do not show it the spec, the claim table, Fork A's output, or any of the spec's vocabulary.**
+Launch a **second, separate** read-only agent with a fresh context and no inherited conversation. Give it only the repository scope, any changed implementation paths and the inventory prompt below. **Do not show it the spec, the claim table, Fork A's output, or any of the spec's vocabulary.**
+
+If isolation is unavailable, mark the blind inventory **incomplete**. Report the supported claim findings, flag possible moves as uncertain and omit `exceeded` findings. Do not claim full agreement, refresh the cache or advance the baseline. Stop after the Step 10 report.
 
 This separation is structural, not stylistic. An agent primed on the spec anchors on the spec's own words and systematically under-reports what the spec *omits* — and "code that grew beyond the spec" is half of what drift detection is for. One agent doing both jobs cannot do the second one well.
 
@@ -290,7 +292,7 @@ No grep proves that intent was reversed. Deciding that *"Minimal — match cache
 
 - carries `confidence: "needs-human"`
 - is **never** auto-recorded as accepted
-- is **always** adjudicated by an AskUserQuestion in Step 11
+- is **always** adjudicated by the user in Step 11
 
 ### The evidence rule is absolute
 
@@ -378,7 +380,7 @@ Report it cleanly: claims verified, scope used, and which claims were skipped as
 
 Only now may you write anything. **Blocked entirely** while any unresolved security finding remains from Step 8.
 
-Present the resolution options for the finding set via AskUserQuestion. Resolve findings one at a time, in severity order, with the same active pushback the interview uses.
+Present the resolution options for the finding set. Resolve findings one at a time, in severity order, with the same active pushback the interview uses.
 
 ### Per-finding options
 
@@ -436,8 +438,8 @@ Parse defensively: **do not assume the Decisions Log is the last section in the 
 
 After the writes, two opt-in prompts. Neither fires without asking:
 
-1. **Shareable Artifact drift report** — build it from `STYLE_PRESETS.md` using the Phase 4 machinery, then save the URL to `previewUrl`. Redeploy to an existing `previewUrl` by passing it as the Artifact tool's `url` parameter.
-2. **Post the summary to the source issue** — only when `sourceIssue` is set.
+1. **Drift report preview** — use Phase 4 in `SKILL.md` for local HTML in a temporary directory or an explicitly approved Artifact. Save only a confirmed publication URL to `previewUrl`.
+2. **Post the summary to the source issue** — only when `sourceIssue` is set, posting is available and the user approves the summary and destination.
 
 ---
 

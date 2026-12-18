@@ -10,7 +10,7 @@ Reusable engineering skills and explicitly separated project-specific skills.
 - `delivery-plan-bootstrap`: turns an approved solution into phases, milestones, work packages, and the `.agents/delivery-workflow.json` adapter; records milestone authorization and replans after `ARCH_REVIEW`. Leaves repositories with their own delivery conventions in their format.
 - `gated-delivery-workflow`: executes repository-approved work packages through adapter-defined gates, verification, and handoff.
 - `context-handoff`: decides when a session must end and writes the handoff that auto-compaction destroys — grounded in 22 measured compaction events.
-- `citrix-vdi-ops`: drives a Citrix virtual desktop (window `开发桌面系统`) from macOS — window capture, Vision OCR transcription, key/click injection with focus guards, address-bar navigation recipes, login-state probes, and event-only background watchers.
+- `citrix-vdi-ops` (Claude only): drives a Citrix virtual desktop (window `开发桌面系统`) from macOS — window capture, Vision OCR transcription, key/click injection with focus guards, address-bar navigation recipes, login-state probes, and event-only background watchers.
 - `word-report-styles` formats Word documents in either of two layouts and confirms the choice when the request leaves it open.
 - `first-principles-analysis`: strips system names to state the business as a decision problem, finds the few structural problems behind the symptoms, and derives the technical approach as separations, records and loops — with every claim evidence-graded and earlier proposals set aside until the end.
 
@@ -35,11 +35,16 @@ Choose either this pipeline or the delivery chain below per feature. Both can us
 ## Vendored Skills
 
 Each vendored skill records its source repository and commit in `.upstream`.
-`interview-me` adds a local `metadata.version` for installation tracking.
+Each local adaptation has its own version, changelog and upstream license.
 
-- `interview-me`: deep-dive spec interviewer — analyses a requirement against the
-  codebase, interviews with active pushback, produces an opinionated spec.
-  Supports `--verify` for spec/code drift detection. (Sorbh/interview-me)
+- [grill-me](skills/grill-me/SKILL.md) combines Matt Pocock's
+  [grill-me and grilling](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b/skills/productivity)
+  into a single, read-only interview. Try `$grill-me Challenge my design for offline sync`.
+- [interview-me](skills/interview-me/SKILL.md) adapts
+  [Sorbh/interview-me](https://github.com/Sorbh/interview-me) for Codex and Claude Code.
+  Use `$interview-me` for a detailed specification or
+  `$interview-me --verify spec-sync.md` to compare a spec with the code.
+  Version 2 removes tool pre-approval. Clients may prompt for permission.
 
 ## Project-specific Skills
 
@@ -82,6 +87,12 @@ Check manifest coverage, metadata and version entries in user skill changelogs.
 python3 scripts/skillctl.py verify
 python3 tests/test_inventory.py
 ```
+
+For a Codex-only setup, install the user skills in the manifest with
+`python3 scripts/skillctl.py install --target codex`. Check them with
+`python3 scripts/skillctl.py status --target codex`. The Go toolchain is
+managed separately. In Codex, `$taotao-flow tt:init` uses the `--codex` option
+to keep the Git pre-push check and skip Claude files.
 
 Inspect local installations and optionally compare the Git remote.
 
@@ -138,7 +149,7 @@ See `evals/README.md`.
 
 `setup/release.py` 从最后一次提交的 `skills/` 读取全部技能，包含 `taotao-*`，排除 `project-skills/`。
 发布前先核对清单、技能版本和对应的更新记录，再运行各技能 `scripts/` 下的测试。通过后同步到已有的 Codex 和 SmartWork 技能目录，再生成 `dist/agent-skills.plugin`。
-同步范围由发布脚本决定，不参考个人安装记录。请避免和 `skillctl.py` 同时管理同一个目录。
+Codex 同步会跳过清单中未支持 Codex 的技能，保留独立管理的 `taotao-*` 系列。同步时不读取个人安装记录。请避免和 `skillctl.py` 同时管理同一个目录。
 
 **自动同步**　执行一次 `setup/release.py --install-hook`，在 main 分支提交或合并后自动执行上述流程。
 `skillctl.py update --apply` 会跳过这次自动同步。日常手动提交或合并仍会触发钩子。

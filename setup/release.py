@@ -2,12 +2,12 @@
 """Release agent skills and keep the local agents in step.
 
 Everything is taken from the last commit (HEAD), never from uncommitted edits:
-run the skills' tests, optionally tag a release, sync every skill to the local
+run the skills' tests, optionally tag a release, sync compatible skills to the local
 agents, and build the Claude plugin package.
 
 Usage:
   setup/release.py <skill>          tag <skill> at its SKILL.md version, then sync
-  setup/release.py --sync           sync all skills and rebuild the plugin, no tag
+  setup/release.py --sync           sync compatible skills and rebuild the plugin, no tag
   setup/release.py --install-hook   sync automatically after every commit or pull on main
 
 Options:
@@ -169,11 +169,17 @@ def digest(root: Path) -> dict[str, str]:
     return files
 
 
-def sync(skills: list[Path], dry_run: bool) -> list[tuple[str, str, str]]:
+def sync(skills: list[Path], dry_run: bool, *, manifest: Path) -> list[tuple[str, str, str]]:
+    # Use the validated HEAD snapshot, never a working-tree manifest. The
+    # separate taotao toolchain is intentionally outside this inventory.
+    entries = json.loads(manifest.read_text(encoding="utf-8"))["skills"]
+    excluded = {s["name"] for s in entries if "codex" not in s["targets"]}
     shared = Path(os.environ.get("AGENTS_SKILLS_DIR", Path.home() / ".agents" / "skills")).expanduser()
     report = []
     for label, root in targets():
         for path in skills:
+            if label == "codex" and path.name in excluded:
+                continue
             dest = root / path.name
             link = shared / path.name
             if label == "codex" and (link.is_symlink() or link.exists()):
@@ -309,7 +315,7 @@ def main() -> int:
                     git("tag", "-a", tag, "-m", message)
                     tag_line = f"tag: created {tag}"
 
-            report = sync(skills, args.dry_run)
+            report = sync(skills, args.dry_run, manifest=Path(tmp) / "skills-manifest.json")
             plugin = build_plugin(skills, args.dry_run)
 
             push_line = "push: not pushed; run with --push, or push from VS Code"
@@ -326,7 +332,7 @@ def main() -> int:
             problems = [r for r in report if r[2].startswith(("DUPLICATE", "SKIPPED"))]
             if args.quiet:
                 labels = sorted({r[0] for r in report}) or ["no targets"]
-                print(f"agent-skills: {len(skills)} skills synced to {', '.join(labels)}; "
+                print(f"agent-skills: {len(report)} target entries checked ({', '.join(labels)}); "
                       f"{len(changed)} changed" + (f"; {tag_line}" if tag_line else ""))
                 for note in notes:
                     print("agent-skills: " + note)

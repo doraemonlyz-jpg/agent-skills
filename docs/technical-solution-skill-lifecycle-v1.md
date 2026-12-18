@@ -69,13 +69,14 @@ separately because the toolchain needs pinned dependencies and generated command
 
 | Skill | Codex | Claude | Scope |
 |---|---:|---:|---|
-| citrix-vdi-ops | yes | yes | user |
+| citrix-vdi-ops | no | yes | user |
 | coding-standards | yes | yes | user |
 | context-handoff | yes | yes | user |
 | delivery-plan-bootstrap | yes | no | user |
 | first-principles-analysis | yes | yes | user |
 | gated-delivery-workflow | yes | no | user |
-| interview-me | no | yes | user |
+| grill-me | yes | yes | user |
+| interview-me | yes | yes | user |
 | project-engineering-standards-bootstrap | yes | yes | user |
 | technical-solution-workflow | yes | yes | user |
 | word-report-styles | yes | yes | user |
@@ -121,7 +122,9 @@ installation, and `2` means validation or operation failure.
 Use one manager per destination. `skillctl.py` installs compatible working-tree
 skills into Codex and Claude Code. `setup/release.py` reads all committed
 `skills/` directories, including `taotao-*`, syncs existing Codex and SmartWork
-targets and builds the plugin. It checks manifest coverage and versions on the
+targets and builds the plugin. For Codex, it skips managed skills that exclude
+Codex in the committed manifest. Unmanaged taotao skills are still included.
+It checks manifest coverage and versions on the
 committed snapshot before syncing. It does not consult individual install records.
 A managed update skips the release hook's sync. Ordinary commits and merges
 on main still trigger that hook if installed.
