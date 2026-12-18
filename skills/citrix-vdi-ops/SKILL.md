@@ -2,7 +2,7 @@
 name: citrix-vdi-ops
 description: Operate and read code/resources inside a Citrix VDI desktop window from macOS automation — window capture, Vision OCR transcription, keyboard/mouse event injection, browser address-bar navigation recipes, login-state probes, and background watchers. Use when the target environment (internal GitLab, Jenkins, web consoles, repos reachable only inside the virtual desktop) is inaccessible from the host and must be driven through the Citrix window titled 开发桌面系统.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   short-description: Drive the Citrix VDI window blind — capture, OCR, inject, verify
 ---
 
@@ -44,17 +44,20 @@ bash scripts/build.sh          # → ~/.local/bin/{vdiwinid,vdiact,ocr}
 
 - `vdiwinid` — prints the CGWindowID of the Citrix window; exit 1 if absent.
 - `vdiact` — `type "<text>"` (Unicode injection), `key <code> [flags]`,
-  `click x y`, `move x y`. Auto-activates Citrix Viewer and aborts if focus is
+  `click x y`, `rclick x y`, `move x y`. Auto-activates Citrix Viewer and aborts if focus is
   lost (including mid-type).
 - `ocr <png>` — Apple Vision OCR, lines sorted top-to-bottom, left-to-right.
 
 ## Capture → OCR loop
 
 ```bash
-wid=$(vdiwinid) || echo "VM window not found"
-screencapture -l"$wid" -x /tmp/vdi.raw            # full window, no shutter sound
-sips -c 1700 3116 --cropOffset 40 0 /tmp/vdi.raw --out /tmp/vdi.png   # optional crop
-ocr /tmp/vdi.png
+wid=$(vdiwinid) || exit 1
+work=$(mktemp -d "${TMPDIR:-/tmp}/vdi.XXXXXXXX") || exit 1
+screencapture -l"$wid" -x -t png "$work/window.png" || exit 1
+sips -c 1700 3116 --cropOffset 40 0 "$work/window.png" --out "$work/crop.png"
+ocr "$work/crop.png"
+rm -f "$work/window.png" "$work/crop.png"
+rmdir "$work"
 ```
 
 Coordinate math (Retina, verify once per machine):
@@ -71,20 +74,21 @@ Coordinate math (Retina, verify once per machine):
 
 ## Address-bar navigation (the core recipe)
 
-Typing a URL when the bar may already contain text+cursor corrupts the URL
-(text gets inserted mid-string). Always clear first, and append a unique dummy
-parameter to defeat autocomplete:
+Confirm the target window and browser tab from a fresh capture. Use the helper
+only when the browser is focused and Ctrl+L selects the address bar. Pass a
+complete HTTP(S) URL without credentials, access tokens or whitespace.
 
 ```bash
-vdiact key 53                       # Escape: drop any focused control/cursor
-vdiact click 700 123                # focus address bar (verify point first)
-for i in $(seq 1 90); do vdiact key 51; done   # Backspace ×60–140 to empty it
-vdiact type "http://host/path?nc=42"           # ?nc=N unique per navigation
-vdiact key 36                       # Return
-sleep 6
-wid=$(vdiwinid); screencapture -l"$wid" -x /tmp/vdi.raw
-sips -c 1700 3116 --cropOffset 40 0 /tmp/vdi.raw --out /tmp/vdi.png; ocr /tmp/vdi.png | head -30
+capture=$(bash scripts/vdinav.sh 'https://example.invalid/page' 6) || exit 1
+ocr "$capture"
+rm -f "$capture"
+rmdir "$(dirname "$capture")"
 ```
+
+The helper types the URL, presses Return once, waits for the page, then prints
+a private PNG path. Check the result before continuing. Only use the optional
+`--double-return` flag after confirming that this browser consumes the first
+Return in its autocomplete dropdown. A second Return can activate a page control.
 
 Pitfalls learned the hard way:
 
@@ -92,7 +96,7 @@ Pitfalls learned the hard way:
 - Clicking other tabs by coordinate hits the wrong tab — re-navigate the
   current tab instead.
 - If OCR shows the new URL merged into old text, the bar had an active cursor:
-  press Escape, click the bar again, clear more aggressively.
+  stop and verify which browser control has focus before retrying.
 - After navigation, wait 5–8 s and always verify with OCR before further input.
 - Chrome: typing a long URL then Return often selects the first "Google 搜索"
   autocomplete row instead of navigating. Do not fight the dropdown — click an
@@ -107,8 +111,7 @@ Pitfalls learned the hard way:
 ## Reading long raw files (GitLab raw views)
 
 - Find the real path with the tree API first: modules are often nested deeper
-  than the logical name (e.g. `migu-audit-human/audit-human-common/
-  audit-human-common-core/...`). A raw 404 usually means wrong path, not auth.
+  than the logical name (e.g. `sample-app/shared/shared-core/...`). A raw 404 usually means wrong path, not auth.
 - Raw endpoint: `/api/v4/projects/<id>/repository/files/<urlencoded-path>/raw`
   — do **not** append `ref=master` on this GitLab: some projects answer
   "invalid revision" with `ref`, while the parameterless call reads master.
@@ -153,7 +156,7 @@ browser session:
   explicit `timeout` for longer waits; for indefinite watches use a persistent
   Monitor whose loop **echoes only on state change**.
 - Watcher pattern: snapshot → OCR → fire only when `hostname AND marker` both
-  match (e.g. URL contains `gitlab.migu.int` AND text has `Sign out`). Marker-
+  match (e.g. URL contains `gitlab.example.invalid` AND text has `Sign out`). Marker-
   only matching false-positives on other tabs/sites.
 - OCR signs of a signed-in GitLab page: `Sign out`, `Your projects`,
   `New project`, `Your work`. Sign-in page: `Username or primary email`,
@@ -188,5 +191,6 @@ browser session:
 
 - `scripts/vdiwinid.swift` — window ID lookup for `Citrix Viewer` + `开发桌面系统`.
 - `scripts/vdiact.swift` — CGEvent input injection with focus guarding.
+- `scripts/vdinav.sh` — guarded browser navigation and a private screenshot.
 - `scripts/ocr.swift` — Vision OCR with positional sorting.
 - `scripts/build.sh` — one-shot build into `~/.local/bin`.

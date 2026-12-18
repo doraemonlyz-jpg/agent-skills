@@ -7,7 +7,7 @@ import Foundation
 // Usage:
 //   vdiact type "<text>"        Unicode keyboard injection
 //   vdiact key <code> [flags]   e.g. key 36; flags: cmd=0x100000 shift=0x20000 opt=0x80000 ctrl=0x40000
-//   vdiact click <x> <y>        screen points
+//   vdiact click|rclick <x> <y>        screen points
 //   vdiact move <x> <y>
 
 func frontmostName() -> String {
@@ -18,8 +18,13 @@ func activateCitrix() {
     let p = Process()
     p.launchPath = "/usr/bin/osascript"
     p.arguments = ["-e", "tell application \"Citrix Viewer\" to activate"]
-    try? p.run()
-    p.waitUntilExit()
+    do {
+        try p.run()
+        p.waitUntilExit()
+    } catch {
+        print("ABORT: cannot activate Citrix Viewer")
+        exit(1)
+    }
 }
 
 func ensureCitrix(_ timeoutMs: Int = 3000) -> Bool {
@@ -38,8 +43,40 @@ func ensureCitrix(_ timeoutMs: Int = 3000) -> Bool {
 
 func post(_ e: CGEvent?) { e?.post(tap: .cghidEventTap) }
 
-let args = CommandLine.arguments
-guard args.count >= 2 else { print("usage: vdiact type|key|click|move ..."); exit(2) }
+enum Action {
+    case typeText(String)
+    case key(CGKeyCode, CGEventFlags)
+    case pointer(String, CGPoint)
+}
+
+func parseAction(_ args: [String]) -> Action? {
+    guard args.count >= 3 else { return nil }
+    switch args[1] {
+    case "type" where args.count == 3:
+        return .typeText(args[2])
+    case "key":
+        guard args.count <= 4, let key = UInt16(args[2]),
+              let flags = UInt64(args.count == 4 ? args[3] : "0") else { return nil }
+        return .key(key, CGEventFlags(rawValue: flags))
+    case "click", "rclick", "move":
+        guard args.count == 4, let x = Double(args[2]), let y = Double(args[3]),
+              x.isFinite, y.isFinite else { return nil }
+        return .pointer(args[1], CGPoint(x: x, y: y))
+    default:
+        return nil
+    }
+}
+
+// Reject bad arguments before activating an application or sending input.
+guard let action = parseAction(CommandLine.arguments) else {
+    print("usage: vdiact type <text> | key <code> [flags] | click|rclick|move <x> <y>")
+    exit(2)
+}
+
+func requireFocus() {
+    let name = frontmostName()
+    if name != "Citrix Viewer" { print("ABORT: frontmost=\(name)"); exit(1) }
+}
 
 if !ensureCitrix() {
     print("ABORT: frontmost=\(frontmostName())")
@@ -47,9 +84,9 @@ if !ensureCitrix() {
 }
 usleep(120000)
 
-switch args[1] {
-case "type":
-    let text = args[2]
+requireFocus()
+switch action {
+case let .typeText(text):
     let src = CGEventSource(stateID: .hidSystemState)
     var i = 0
     for ch in text.utf16 {
@@ -71,10 +108,7 @@ case "type":
         i += 1
     }
     print("OK typed \(i)")
-case "key":
-    let code = CGKeyCode(UInt16(args[2])!)
-    let flags = args.count > 3 ? CGEventFlags(rawValue: UInt64(args[3])!) : CGEventFlags(rawValue: 0)
-    if frontmostName() != "Citrix Viewer" { print("ABORT: \(frontmostName())"); exit(1) }
+case let .key(code, flags):
     let src = CGEventSource(stateID: .hidSystemState)
     let down = CGEvent(keyboardEventSource: src, virtualKey: code, keyDown: true)
     down?.flags = flags
@@ -84,20 +118,19 @@ case "key":
     up?.flags = flags
     post(up)
     print("OK key")
-case "click":
-    let x = Double(args[2])!, y = Double(args[3])!
-    if frontmostName() != "Citrix Viewer" { print("ABORT: \(frontmostName())"); exit(1) }
-    let pt = CGPoint(x: x, y: y)
-    post(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: pt, mouseButton: .left))
-    usleep(60000)
-    post(CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: pt, mouseButton: .left))
-    usleep(80000)
-    post(CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: pt, mouseButton: .left))
-    print("OK click")
-case "move":
-    let x = Double(args[2])!, y = Double(args[3])!
-    post(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left))
-    print("OK move")
-default:
-    print("unknown")
+case let .pointer(command, point):
+    let right = command == "rclick"
+    let button: CGMouseButton = right ? .right : .left
+    post(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved,
+                 mouseCursorPosition: point, mouseButton: button))
+    if command != "move" {
+        usleep(60000)
+        requireFocus()
+        post(CGEvent(mouseEventSource: nil, mouseType: right ? .rightMouseDown : .leftMouseDown,
+                     mouseCursorPosition: point, mouseButton: button))
+        usleep(80000)
+        post(CGEvent(mouseEventSource: nil, mouseType: right ? .rightMouseUp : .leftMouseUp,
+                     mouseCursorPosition: point, mouseButton: button))
+    }
+    print("OK \(command)")
 }

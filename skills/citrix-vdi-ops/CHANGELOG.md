@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-18 — Right-click and browser navigation
+
+- Add `rclick` and validate input arguments before activating Citrix.
+- Select the browser address with Ctrl+L. Require an explicit option for a
+  second Return and save captures in a private directory.
+
 ## 1.1.0 — 2026-12-07
 
 Field fixes from a blind read of nested GitLab modules inside the VDI:
