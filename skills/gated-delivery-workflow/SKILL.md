@@ -1,6 +1,8 @@
 ---
 name: gated-delivery-workflow
 description: Execute, review, resume, verify, or hand off approved engineering work through repository-defined phases, milestones, and work packages. Use when Codex is asked to implement a planned task, choose the next task, continue milestone delivery, enforce an architecture approval gate, validate completion, report project progress, or stop on architecture drift. Works across languages and frameworks through a repository adapter at .agents/delivery-workflow.json.
+metadata:
+  version: 1.0.0
 ---
 
 # Gated Delivery Workflow

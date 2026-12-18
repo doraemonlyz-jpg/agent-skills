@@ -1,6 +1,8 @@
 ---
 name: mystockagent-delivery-workflow
 description: Apply the generic gated delivery workflow to MyStockAgent V3.2. Use whenever Codex selects, implements, resumes, verifies, reviews, or hands off a MyStockAgent Stage or Work Package, performs prototype or production validation, reports delivery status, or detects architecture drift. Loads the MyStockAgent adapter, inherited requirements, G0-G3 gates, read-only trading boundary, financial precision, security rules, Agent/Evidence constraints, and S0-S7 task files.
+metadata:
+  version: 1.0.0
 ---
 
 # MyStockAgent Delivery Adapter

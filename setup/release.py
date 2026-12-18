@@ -70,9 +70,12 @@ def git(*args: str, check: bool = True) -> str:
 
 
 def export_head(tmp: Path) -> Path:
-    """Extract skills/ as committed in HEAD, so uncommitted edits never ship."""
-    archive = subprocess.run(["git", "-C", str(REPO), "archive", "--format=tar", "HEAD", "skills"],
-                             capture_output=True)
+    """Export the exact release contents and their matching inventory check."""
+    archive = subprocess.run(
+        ["git", "-C", str(REPO), "archive", "--format=tar", "HEAD", "skills",
+         "project-skills", "skills-manifest.json", "scripts/skillctl.py", "tests/test_inventory.py"],
+        capture_output=True,
+    )
     if archive.returncode != 0:
         raise ReleaseError("git archive failed: " + archive.stderr.decode(errors="replace").strip())
     with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
@@ -108,12 +111,14 @@ def skill_dirs(root: Path) -> list[Path]:
     return skills
 
 
-def run_tests(skills: list[Path]) -> list[str]:
+def run_tests(skills: list[Path], root: Path) -> list[str]:
     results = []
-    for test in sorted(t for path in skills for t in (path / "scripts").glob("test_*.py")):
+    tests = [root / "tests/test_inventory.py"]
+    tests.extend(sorted(t for path in skills for t in (path / "scripts").glob("test_*.py")))
+    for test in tests:
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         done = subprocess.run([sys.executable, "-B", str(test)], capture_output=True, text=True, env=env)
-        rel = f"{test.parent.parent.name}/scripts/{test.name}"
+        rel = str(test.relative_to(root))
         if done.returncode != 0:
             raise ReleaseError(f"tests failed: {rel}\n{(done.stdout + done.stderr)[-1500:]}")
         results.append(rel)
@@ -262,6 +267,9 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="change nothing")
     parser.add_argument("--quiet", action="store_true", help="one-line summary")
     args = parser.parse_args()
+    # skillctl has already validated this update and owns the targeted sync.
+    if args.sync and args.quiet and os.environ.get("SKILLCTL_MANAGED_UPDATE") == "1":
+        return 0
 
     try:
         if args.install_hook:
@@ -288,7 +296,7 @@ def main() -> int:
                     raise ReleaseError(f"no skill named {args.skill!r} in the last commit")
                 release = plan_tag(path)
 
-            tests = run_tests(skills)
+            tests = run_tests(skills, Path(tmp))
 
             tag_line = ""
             if release:

@@ -10,8 +10,10 @@ Reusable engineering skills and explicitly separated project-specific skills.
 - `delivery-plan-bootstrap`: turns an approved solution into phases, milestones, work packages, and the `.agents/delivery-workflow.json` adapter; records milestone authorization and replans after `ARCH_REVIEW`. Leaves repositories with their own delivery conventions in their format.
 - `gated-delivery-workflow`: executes repository-approved work packages through adapter-defined gates, verification, and handoff.
 - `context-handoff`: decides when a session must end and writes the handoff that auto-compaction destroys — grounded in 22 measured compaction events.
+- `citrix-vdi-ops`: drives a Citrix virtual desktop (window `开发桌面系统`) from macOS — window capture, Vision OCR transcription, key/click injection with focus guards, address-bar navigation recipes, login-state probes, and event-only background watchers.
+- `word-report-styles` formats Word documents in either of two layouts and confirms the choice when the request leaves it open.
 
-Reusable skills live under `skills/` and can be installed independently.
+Reusable skills live under `skills/`. The manifest lists target support and dependencies.
 
 ## taotao-flow toolchain (Go backend)
 
@@ -25,14 +27,14 @@ Trail of Bits), fetched into `~/.taotao/vendor` rather than vendored here.
 - `taotao-prd`, `taotao-clarify`, `taotao-go-standards`, `taotao-review`, `taotao-tdd`, `taotao-debug`, `taotao-impact`,
   `taotao-mock`, `taotao-humanize`, `taotao-contract`: stage adapters it loads.
 
-Install with `setup/install-taotao.sh` (links only `taotao-*`, fetches the pinned third-party skills, generates `/tt:*`
-commands). It is an alternative to the `technical-solution-workflow → delivery-plan-bootstrap → gated-delivery-workflow`
-chain below — use one or the other per feature; `coding-standards` can be layered into `tt:impl` / `tt:cr`.
+Install this toolchain separately with `setup/install-taotao.sh`. It links `taotao-*`, fetches pinned dependencies
+and generates commands for Claude Code and Codex. These skills are excluded from `skills-manifest.json`.
+Choose either this pipeline or the delivery chain below per feature. Both can use `coding-standards`.
 
 ## Vendored Skills
 
-Third-party skills copied in verbatim. Each carries a `.upstream` file recording
-the source repo and commit it was taken from.
+Each vendored skill records its source repository and commit in `.upstream`.
+`interview-me` adds a local `metadata.version` for installation tracking.
 
 - `interview-me`: deep-dive spec interviewer — analyses a requirement against the
   codebase, interviews with active pushback, produces an opinionated spec.
@@ -66,6 +68,59 @@ For MyStockAgent, install
 `.agents/skills/` directory. It composes `gated-delivery-workflow` with the
 project-owned adapter and V3.2 documents.
 
+## Skill Lifecycle
+
+Use `scripts/skillctl.py` for manifest-based installs into Codex and Claude Code.
+It reads the working tree and uses only the Python standard library. Choose one
+manager per destination. The separate `setup/release.py` sync can overwrite
+managed copies without consulting their install state.
+
+Check manifest metadata and verify that all managed skills are listed.
+
+```bash
+python3 scripts/skillctl.py verify
+python3 tests/test_inventory.py
+```
+
+Inspect local installations and optionally compare the Git remote.
+
+```bash
+python3 scripts/skillctl.py status
+python3 scripts/skillctl.py status --remote
+```
+
+Install compatible user-scoped skills into both agents. Stable copies are the
+default. Use the second command for development symlinks.
+
+```bash
+python3 scripts/skillctl.py install --target all
+python3 scripts/skillctl.py install --target all --mode dev
+```
+
+Updates are preview-only unless explicitly applied. The apply path requires a
+clean tracked working tree and checks selected skill directories for local-only
+files, including ignored files. It skips Python caches and .DS_Store, validates
+the candidate revision, and permits only a fast-forward merge. A managed update skips the release hook's duplicate sync.
+Pass `--mode dev` to keep development links during an update.
+
+```bash
+python3 scripts/skillctl.py update
+python3 scripts/skillctl.py update --apply --target all
+```
+
+Restore a stable copy of one tagged skill. The checkout and installed
+dependencies stay unchanged. A later update can replace the restored version.
+
+```bash
+python3 scripts/skillctl.py rollback context-handoff 1.1.0 --target all
+```
+
+The manager refuses to overwrite unmanaged or locally modified destinations
+unless `--force` is supplied. Replacement snapshots and install state live in
+`~/.local/share/agent-skills/`. Project-scoped skills are excluded from default
+user installs. See `docs/technical-solution-skill-lifecycle-v1.md` for the
+compatibility matrix, failure behavior, release process, and rollback design.
+
 ## Evals
 
 `evals/` holds the behavioural test suite for `technical-solution-workflow`:
@@ -80,13 +135,14 @@ See `evals/README.md`.
 
 ## Release
 
-同步和发布都只使用最后一次提交里的内容，未提交的改动不会被同步出去。
+`setup/release.py` 从最后一次提交的 `skills/` 读取全部技能，包含 `taotao-*`，排除 `project-skills/`。
+发布前先核对清单与各技能的版本，再运行各技能 `scripts/` 下的测试。通过后同步到已有的 Codex 和 SmartWork 技能目录，再生成 `dist/agent-skills.plugin`。
+同步范围由发布脚本决定，不参考个人安装记录。请避免和 `skillctl.py` 同时管理同一个目录。
 
-**自动同步（推荐）：** 执行一次 `setup/release.py --install-hook`。之后在 main 上每次提交或拉取，
-都会自动跑测试，并把所有 skill 同步到 Codex（`~/.codex/skills`）和 SmartWork（`~/.SmartWork/skills`），
-同时重新生成 `dist/agent-skills.plugin`。测试不通过就不同步。
+**自动同步**　执行一次 `setup/release.py --install-hook`，在 main 分支提交或合并后自动执行上述流程。
+`skillctl.py update --apply` 会跳过这次自动同步。日常手动提交或合并仍会触发钩子。
 
-**手动：**
+**手动发布**
 
 ```bash
 setup/release.py <skill>            # 按 SKILL.md 里的 metadata.version 打标签，再同步

@@ -2,6 +2,7 @@
 name: project-engineering-standards-bootstrap
 description: Generate and maintain a reusable engineering-governance document set for a software project. Use when starting a new repository, standardizing an existing project, or preparing a repository for coding Agents.
 metadata:
+  version: 1.0.0
   short-description: Bootstrap project engineering standards
 ---
 

@@ -3,6 +3,8 @@ name: interview-me
 description: Deep-dive spec interviewer. Reads a file, GitHub issue, or requirement, analyzes it against the codebase, then conducts a rigorous 1-on-1 interview using AskUserQuestion to produce a comprehensive, opinionated specification document. Acts as a collaborative architect with active pushback. Also runs --verify to detect drift between an existing spec and the current codebase.
 argument-hint: <file-path | #issue | requirement> or --verify <spec-path>
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, Task, TaskCreate, TaskUpdate, TaskList, Artifact
+metadata:
+  version: 1.0.0
 ---
 
 ultrathink
