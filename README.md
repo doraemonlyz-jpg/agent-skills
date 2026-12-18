@@ -12,6 +12,7 @@ Reusable engineering skills and explicitly separated project-specific skills.
 - `context-handoff`: decides when a session must end and writes the handoff that auto-compaction destroys — grounded in 22 measured compaction events.
 - `citrix-vdi-ops`: drives a Citrix virtual desktop (window `开发桌面系统`) from macOS — window capture, Vision OCR transcription, key/click injection with focus guards, address-bar navigation recipes, login-state probes, and event-only background watchers.
 - `word-report-styles` formats Word documents in either of two layouts and confirms the choice when the request leaves it open.
+- `first-principles-analysis`: strips system names to state the business as a decision problem, finds the few structural problems behind the symptoms, and derives the technical approach as separations, records and loops — with every claim evidence-graded and earlier proposals set aside until the end.
 
 Reusable skills live under `skills/`. The manifest lists target support and dependencies.
 

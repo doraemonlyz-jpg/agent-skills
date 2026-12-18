@@ -47,6 +47,17 @@
       ]
     },
     {
+      "name": "first-principles-analysis",
+      "path": "skills/first-principles-analysis",
+      "version": "0.1.0",
+      "targets": [
+        "codex",
+        "claude"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
       "name": "gated-delivery-workflow",
       "path": "skills/gated-delivery-workflow",
       "version": "1.0.0",

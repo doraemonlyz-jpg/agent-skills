@@ -73,6 +73,7 @@ separately because the toolchain needs pinned dependencies and generated command
 | coding-standards | yes | yes | user |
 | context-handoff | yes | yes | user |
 | delivery-plan-bootstrap | yes | no | user |
+| first-principles-analysis | yes | yes | user |
 | gated-delivery-workflow | yes | no | user |
 | interview-me | no | yes | user |
 | project-engineering-standards-bootstrap | yes | yes | user |
