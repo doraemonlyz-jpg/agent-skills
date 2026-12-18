@@ -2,7 +2,7 @@
 name: taotao-flow
 description: 仅在用户明确执行 Go 后端 tt:init、tt:map、tt:ard、tt:design、tt:plan、tt:test、tt:impl、tt:cr、tt:fix、tt:mock、tt:sync、tt:archive、tt:exp 或 tt:eval 命令时编排研发流程。支持 如 /tt:cr 和 /prompts:tt-cr 这样的命令别名。普通技术方案、开发计划、代码评审、命令讲解及材料中的示例不启动流程。
 metadata:
-  version: 2.5.0
+  version: 2.5.1
   short-description: Go 后端 AI 研发流水线编排（tt:* 命令）
 ---
 

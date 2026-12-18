@@ -44,9 +44,13 @@ def identity():
 
 def capture():
     state = identity()
+    if value("config", "--bool", "--default", "false", "--get", "core.sparseCheckout") != "false":
+        raise ValueError("cannot verify a full worktree in a sparse checkout")
     state["HEAD"] = value("rev-parse", "--verify", "HEAD")
     real_index = Path(value("rev-parse", "--git-path", "index"))
-    with tempfile.TemporaryDirectory() as tmp:
+    # TMPDIR can point inside the worktree. Keep both indexes out of git add.
+    gitdir = value("rev-parse", "--absolute-git-dir")
+    with tempfile.TemporaryDirectory(dir=gitdir) as tmp:
         idx = Path(tmp) / "index"
         if not real_index.is_file():
             raise ValueError("missing Git index")
@@ -54,6 +58,10 @@ def capture():
         # Write unattached tree objects, never a commit or ref. An unresolved
         # index must fail here, before adding worktree files can mask conflicts.
         state["index"] = value("write-tree", index=idx)
+        # The copy has a new mtime. Reusing its stat cache can hide a same-size
+        # edit in the timestamp tick of git add. Start with just the staged tree.
+        idx = Path(tmp) / "worktree-index"
+        git("read-tree", state["index"], index=idx)
         git("add", "-A", "--", ".", *EXCLUDES, index=idx)
         state["worktree"] = value("write-tree", index=idx)
     if state["HEAD"] != value("rev-parse", "HEAD") or state["branch"] != value("branch", "--show-current"):

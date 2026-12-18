@@ -1,10 +1,12 @@
 """Exercise local review boundaries against real Git indexes and the push gate."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/taotao-flow/scripts"
 SCOPE = SCRIPTS / "review-scope.py"
@@ -98,6 +100,53 @@ class ReviewScopeTests(unittest.TestCase):
         for text in ("## HEAD", "deleted file mode", "## index", "+SELECT 1;",
                      "## worktree", "+SELECT 2;", "+package extra"):
             self.assertIn(text, patch)
+
+    def test_identical_stat_metadata_does_not_hide_worktree_edits(self):
+        self.reviewed()
+        # Reproduce a coarse filesystem clock deterministically, without sleeps.
+        self.git("config", "core.trustctime", "false")
+        self.git("config", "core.checkStat", "minimal")
+        fixed = (1700000000, 1700000000)
+        self.go.write_text("package staged1\n")
+        os.utime(self.go, fixed)
+        self.git("add", "--", self.go.name)
+        self.go.write_text("package staged2\n")
+        os.utime(self.go, fixed)
+        index = self.repo / ".git/index"
+        saved = index.read_bytes()
+        patch = self.scope("diff", "--base", BASE)
+        tree = subprocess.check_output(
+            [sys.executable, "-B", "-c",
+             "import runpy, sys; print(runpy.run_path(sys.argv[1])['code_tree']('.'))",
+             SCRIPTS / "tdd-evidence.py"], cwd=self.repo, text=True).strip()
+        with self.subTest("review"):
+            self.assertIn("+package staged1", patch.split("## worktree")[0])
+            self.assertIn("+package staged2", patch.split("## worktree")[1])
+        with self.subTest("TDD"):
+            self.assertEqual(self.git("show", tree + ":" + self.go.name), "package staged2")
+        self.assertEqual(saved, index.read_bytes())
+
+    def test_repo_local_tmpdir_does_not_capture_the_index_itself(self):
+        self.reviewed()
+        with mock.patch.dict(os.environ, {"TMPDIR": str(self.repo)}):
+            result = self.scope("diff", "--base", BASE)
+            tree = subprocess.check_output(
+                [sys.executable, "-B", "-c",
+                 "import runpy, sys; print(runpy.run_path(sys.argv[1])['code_tree']('.'))",
+                 SCRIPTS / "tdd-evidence.py"], cwd=self.repo, text=True).strip()
+        self.assertEqual(result, "")
+        self.assertEqual(tree, self.git("rev-parse", "HEAD^{tree}"))
+
+    def test_sparse_checkout_cannot_claim_a_complete_review(self):
+        self.git("config", "core.sparseCheckout", "true")
+        self.scope("snapshot", "--out", BASE, fail=True)
+        self.assertFalse((self.repo / BASE).exists())
+        result = subprocess.run(
+            [sys.executable, "-B", "-c",
+             "import runpy, sys; runpy.run_path(sys.argv[1])['code_tree']('.')",
+             SCRIPTS / "tdd-evidence.py"], cwd=self.repo, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("稀疏检出", result.stderr)
 
     def test_foreign_invalid_and_missing_snapshots_fail_closed(self):
         self.reviewed()

@@ -65,13 +65,21 @@ def code_tree(root):
     gitdir = git(root, "rev-parse", "--absolute-git-dir")
     if not gitdir:
         return ""
-    with tempfile.TemporaryDirectory() as td:
-        idx = os.path.join(td, "index")
-        src = os.path.join(gitdir, "index")
-        if os.path.exists(src):
+    if git(root, "config", "--bool", "--default", "false", "--get", "core.sparseCheckout") != "false":
+        sys.exit("稀疏检出无法核实完整工作区，未记录测试证据。")
+    with tempfile.TemporaryDirectory(dir=gitdir) as td:
+        src = os.path.join(root, git(root, "rev-parse", "--git-path", "index"))
+        env = {**os.environ, "GIT_INDEX_FILE": os.path.join(td, "worktree-index")}
+        if os.path.isfile(src):
+            # Rebuild from the staged tree without reusing cached file metadata.
+            idx = os.path.join(td, "index")
             with open(src, "rb") as a, open(idx, "wb") as b:
                 b.write(a.read())
-        env = {**os.environ, "GIT_INDEX_FILE": idx}
+            staged = git(root, "-c", "core.splitIndex=false", "write-tree",
+                         env={**env, "GIT_INDEX_FILE": idx})
+            if not staged or subprocess.run(["git", "read-tree", staged], cwd=root,
+                                            capture_output=True, env=env).returncode:
+                sys.exit("无法读取暂存区，请先检查 Git 索引和冲突。")
         added = subprocess.run(["git", "add", "-A", "--", ".", *EXCLUDE],
                                cwd=root, capture_output=True, env=env)
         tree = git(root, "write-tree", env=env) if added.returncode == 0 else ""
