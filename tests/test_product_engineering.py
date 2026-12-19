@@ -25,6 +25,16 @@ class ProductEngineeringTests(unittest.TestCase):
                 self.assertEqual(spec["targets"], ["codex"])
                 self.assertEqual(spec["dependencies"], [])
 
+    def test_behavior_cases_cover_each_skill_and_have_separate_criteria(self):
+        cases = json.loads((ROOT / "evals/pm/cases.json").read_text(encoding="utf-8"))
+        self.assertEqual({case["skill"] for case in cases}, NAMES)
+        self.assertEqual(len({case["id"] for case in cases}), len(cases))
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                self.assertTrue(case["prompt"].strip())
+                self.assertIsInstance(case["checks"], list)
+                self.assertTrue(case["checks"] and all(k.strip() for k in case["checks"]))
+
     def test_installed_prompts_and_local_links(self):
         with tempfile.TemporaryDirectory() as home:
             result = subprocess.run(

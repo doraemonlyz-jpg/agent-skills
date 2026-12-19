@@ -22,7 +22,7 @@ python3 scripts/install_codex.py --with-deps
 
 ## Product Engineering
 
-[产品工程上手指南与试点示例](docs/product-engineering.zh-CN.md) · [5 个入口的触发方式](docs/codex-skills-guide.zh-CN.md#产品工程)
+[产品工程上手指南与试点示例](docs/product-engineering.zh-CN.md) · [5 个入口的触发方式](docs/codex-skills-guide.zh-CN.md#产品工程) · [产品工程行为测评](evals/pm/README.md)
 
 只有一个想法时，用 `$pm-discovery` 开始访谈。有了材料，按需选用证据整理、优先级判断、流程设计和业务指标评估。可用 Python 标准库离线比较两组汇总数据的人工耗时、成本和分级风险。
 

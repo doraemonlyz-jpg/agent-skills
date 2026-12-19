@@ -38,6 +38,59 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(delta["cost_per_1000"], -100)
         self.assertAlmostEqual(delta["miss_rate"]["high"], 0.05)
 
+    def followup_data(self):
+        arm = dict(population="all", unit="order", currency="CNY", days=14,
+                   audit_method="v1", eligible=100, human_minutes=20, labor_per_hour=60,
+                   infra_total=20, outcome_window_days=30)
+        return {
+            "baseline": dict(arm, min_followup_days=35,
+                             risks={"late": {"verified": 10, "missed": 3}}),
+            "pilot": dict(arm, min_followup_days=30,
+                          risks={"late": {"verified": 10, "missed": 0}}),
+        }
+
+    def test_same_enrollment_duration_does_not_establish_maturity(self):
+        for arm, days in (("pilot", 5), ("baseline", 0)):
+            with self.subTest(arm=arm):
+                data = self.followup_data()
+                data[arm]["min_followup_days"] = days
+                self.assert_rejected(data, f"{arm}.*min_followup_days.*outcome_window_days")
+
+    def test_common_window_allows_longer_followup_and_warns_when_unspecified(self):
+        data = self.followup_data()
+        result = self.compare(data)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["scope"]["days"], 14)
+        self.assertIn("30-day", report["note"])
+        self.assertAlmostEqual(report["pilot_minus_baseline"]["miss_rate"]["late"], -0.3)
+
+        for row in data.values():
+            del row["outcome_window_days"], row["min_followup_days"]
+        legacy = self.compare(data)
+        self.assertEqual(legacy.returncode, 0, legacy.stderr)
+        provisional = json.loads(legacy.stdout)
+        self.assertIn("maturity unverified", provisional["note"])
+        self.assertEqual(provisional["pilot_minus_baseline"], report["pilot_minus_baseline"])
+
+    def test_incomplete_or_invalid_followup_is_rejected(self):
+        fields = ("outcome_window_days", "min_followup_days")
+        for missing in (fields, fields[:1], fields[1:]):
+            with self.subTest(missing=missing):
+                data = self.followup_data()
+                for field in missing:
+                    del data["baseline"][field]
+                self.assert_rejected(data, "baseline.*outcome_window_days.*min_followup_days")
+        for field in fields:
+            for value in (None, True, -1, 30.0, "30", 0):
+                with self.subTest(field=field, value=value):
+                    data = self.followup_data()
+                    data["pilot"][field] = value
+                    self.assert_rejected(data, f"pilot.*{field}")
+        data = self.followup_data()
+        data["pilot"]["outcome_window_days"] = 28
+        self.assert_rejected(data, "different outcome_window_days")
+
     def test_unknowns_propagate_only_to_affected_metrics(self):
         data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
         pilot = data["pilot"]
@@ -94,11 +147,13 @@ class PilotTests(unittest.TestCase):
         for data in (duplicate, "[]", "{", {}, {"pilot": [], "baseline": {}}):
             self.assert_rejected(data)
 
-    def assert_rejected(self, data):
+    def assert_rejected(self, data, error=None):
         result = self.compare(data)
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertEqual(result.stdout, "")
         self.assertNotIn("Traceback", result.stderr)
+        if error:
+            self.assertRegex(result.stderr, error)
 
 
 if __name__ == "__main__":

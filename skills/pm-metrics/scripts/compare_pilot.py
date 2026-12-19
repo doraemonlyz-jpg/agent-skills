@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 SCOPE = {"population", "unit", "currency", "days", "audit_method"}
+FOLLOWUP = {"outcome_window_days", "min_followup_days"}
 COSTS = {"human_minutes", "labor_per_hour", "infra_total"}
 METRICS = ("human_minutes_per_1000", "cost_per_1000")
 
@@ -33,8 +34,34 @@ def check_count(value):
         raise ValueError("expected a non-negative integer or null")
 
 
+def validate_arms(data):
+    fields = SCOPE | COSTS | {"eligible", "risks"}
+    if not all(isinstance(row, dict) for row in data.values()):
+        raise ValueError("baseline and pilot must be objects")
+    if not any(FOLLOWUP.intersection(row) for row in data.values()):
+        for row in data.values():
+            require_fields(row, fields)
+        return "Outcome maturity unverified. Days measure enrollment only. Differences are provisional."
+
+    for arm, row in data.items():
+        if not FOLLOWUP.issubset(row):
+            raise ValueError(f"{arm} must include both outcome_window_days and min_followup_days")
+        require_fields(row, fields | FOLLOWUP)
+        window, observed = row["outcome_window_days"], row["min_followup_days"]
+        if type(window) is not int or window < 1:
+            raise ValueError(f"{arm} outcome_window_days must be a positive integer")
+        if type(observed) is not int or observed < 0:
+            raise ValueError(f"{arm} min_followup_days must be a non-negative integer")
+        if observed < window:
+            raise ValueError(f"{arm} min_followup_days ({observed}) is below outcome_window_days ({window})")
+    window = data["baseline"]["outcome_window_days"]
+    if window != data["pilot"]["outcome_window_days"]:
+        raise ValueError("different outcome_window_days across arms")
+    return (f"Both arms report complete follow-up for the {window}-day outcome window. "
+            "Inputs must be restricted to that same window per task.")
+
+
 def summarize(row):
-    require_fields(row, SCOPE | COSTS | {"eligible", "risks"})
     if type(row["days"]) is not int or row["days"] < 1:
         raise ValueError("days must be a positive integer")
     if not all(label(row[key]) for key in SCOPE - {"days"}):
@@ -80,6 +107,7 @@ def change(before, after):
 
 def compare(data):
     require_fields(data, {"baseline", "pilot"})
+    maturity_note = validate_arms(data)
     a, b = data["baseline"], data["pilot"]
     before, after = summarize(a), summarize(b)
     for key in sorted(SCOPE):
@@ -94,7 +122,7 @@ def compare(data):
         "scope": {key: a[key] for key in sorted(SCOPE)},
         "baseline": before, "pilot": after, "pilot_minus_baseline": delta,
         "note": "Observed differences only. Miss rates are fractions of verified risks. "
-                "Null means unavailable. No causal or release decision is implied.",
+                f"Null means unavailable. No causal or release decision is implied. {maturity_note}",
     }
 
 
