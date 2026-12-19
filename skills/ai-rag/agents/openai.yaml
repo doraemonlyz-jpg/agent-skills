@@ -1,0 +1,4 @@
+interface:
+  display_name: "RAG 检索工程"
+  short_description: "检查分块、检索权限、重排和引用质量，单独评测证据命中与召回。"
+  default_prompt: "$ai-rag 用本地标注的检索结果计算前两条的命中率与召回率，区分检索遗漏、无答案和生成错误。"

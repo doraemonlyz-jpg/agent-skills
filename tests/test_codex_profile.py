@@ -27,9 +27,9 @@ class CodexProfileTests(unittest.TestCase):
         self.entries = profile.inventory(ROOT)
 
     def test_complete_profile(self):
-        self.assertEqual(len(self.entries), 41)
+        self.assertEqual(len(self.entries), 49)
         self.assertEqual(Counter(r["action"] for r in self.entries.values()),
-                         {"keep": 27, "merge": 7, "off": 7})
+                         {"keep": 35, "merge": 7, "off": 7})
         self.assertNotIn("citrix-vdi-ops", self.entries)
         self.assertNotIn("mystockagent-delivery-workflow", self.entries)
         for name, rule in self.entries.items():
@@ -76,7 +76,7 @@ class CodexProfileTests(unittest.TestCase):
         check = subprocess.run([sys.executable, "-B", str(profile.__file__)],
                                text=True, capture_output=True)
         self.assertEqual(check.returncode, 1, check.stderr)
-        self.assertEqual(check.stdout.count("CHANGED "), 41)
+        self.assertEqual(check.stdout.count("CHANGED "), 49)
         self.assertEqual(config.read_text(), custom + fragment)
         alias = custom.replace("~/other", "~/.agents/skills/oh-my-mermaid/omm-push")
         with self.assertRaisesRegex(ValueError, "duplicate override"):

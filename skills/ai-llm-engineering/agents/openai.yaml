@@ -1,0 +1,4 @@
+interface:
+  display_name: "大模型推理工程"
+  short_description: "设计推理接入、限时重试和模型路由，核算缓存收益与单位推理成本。"
+  default_prompt: "$ai-llm-engineering 设计私有推理服务的大小模型路由，算清每万次请求的 GPU 成本，标出缺失数据和超时处理。"

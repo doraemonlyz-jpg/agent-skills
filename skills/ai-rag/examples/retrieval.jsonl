@@ -1,0 +1,4 @@
+{"query_id":"two-facts","relevant_ids":["guide-v2#1","guide-v2#3"],"retrieved_ids":["guide-v2#1","guide-v2#1","guide-v2#3"]}
+{"query_id":"second-place","relevant_ids":["faq-v1#7"],"retrieved_ids":["faq-v1#6","faq-v1#7"]}
+{"query_id":"no-candidates","relevant_ids":["guide-v2#5"],"retrieved_ids":[]}
+{"query_id":"out-of-scope","relevant_ids":[],"retrieved_ids":["faq-v1#2"]}

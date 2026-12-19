@@ -1,0 +1,6 @@
+{"id":"s1","gold":"risk","slice":"routine"}
+{"id":"s2","gold":"risk","slice":"routine"}
+{"id":"s3","gold":"normal","slice":"routine"}
+{"id":"s4","gold":"risk","slice":"boundary"}
+{"id":"s5","gold":"normal","slice":"boundary"}
+{"id":"s6","gold":"normal","slice":"boundary"}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent 安全审查"
+  short_description: "核实模型调用工具的授权、跨租户隔离、审批有效期和处置回执。"
+  default_prompt: "$ai-agent-security 核查内容中的指令能否改变工具权限，并为跨租户读取、过期审批和重试设计无副作用的验收场景。"

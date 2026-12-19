@@ -1,0 +1,4 @@
+interface:
+  display_name: "机器学习工程"
+  short_description: "检查数据泄漏、训练可复现性、阈值选择、模型漂移和回滚条件。"
+  default_prompt: "$ai-ml-engineering 检查 PyTorch 分类器的数据划分和训练方案，同一作品的不同章节不能跨训练集和测试集。"

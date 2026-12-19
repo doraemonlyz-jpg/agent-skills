@@ -1,0 +1,4 @@
+interface:
+  display_name: "Python AI 服务开发"
+  short_description: "实现和测试 Python 推理接口，处理异步取消、数据校验和依赖替换。"
+  default_prompt: "$ai-python-engineering 为现有 FastAPI 分类接口补充离线测试，用替身覆盖超时、取消和模型返回非法结构的情况。"

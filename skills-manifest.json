@@ -2,6 +2,86 @@
   "schema_version": 1,
   "skills": [
     {
+      "name": "ai-agent-design",
+      "path": "skills/ai-agent-design",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "ai-agent-review",
+      "path": "skills/ai-agent-review",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "ai-agent-security",
+      "path": "skills/ai-agent-security",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "ai-eval",
+      "path": "skills/ai-eval",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "ai-llm-engineering",
+      "path": "skills/ai-llm-engineering",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "ai-python-engineering",
+      "path": "skills/ai-python-engineering",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "ai-ml-engineering",
+      "path": "skills/ai-ml-engineering",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "ai-rag",
+      "path": "skills/ai-rag",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
       "name": "coding-standards",
       "path": "skills/coding-standards",
       "version": "1.1.1",

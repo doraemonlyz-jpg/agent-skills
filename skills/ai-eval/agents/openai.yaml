@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 效果评测"
+  short_description: "在同一标注集上比较两个版本的漏放、误拦、转人工比例和稳定性。"
+  default_prompt: "$ai-eval 用同一批标注样本比较两个版本，分开报告直接漏放、误拦、转人工和新增错误，只读本地结果。"

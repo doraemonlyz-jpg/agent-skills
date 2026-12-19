@@ -2,9 +2,9 @@
 
 Reusable engineering skills and explicitly separated project-specific skills.
 
-[中文使用手册 · 27 个技能的用途、触发方式和示例](docs/codex-skills-guide.zh-CN.md)
+[中文使用手册 · 35 个技能的用途、触发方式和示例](docs/codex-skills-guide.zh-CN.md)
 
-## 换机一键安装 27 个 Codex 技能
+## 换机一键安装 35 个 Codex 技能
 
 准备好 Git 和 Python 3.11 或更高版本。已有最新仓库时，在仓库根目录只运行最后一行。
 
@@ -14,16 +14,22 @@ cd agent-skills
 python3 scripts/install_codex.py --with-deps
 ```
 
-该命令联网获取 [4 个固定版本的研发依赖](skills/taotao-flow/deps.lock.json)，保存到 `~/.taotao/vendor/` 供现有技能按需读取，不额外增加全局入口。只装 27 个技能时去掉 `--with-deps`，克隆后可以离线运行。新机器会在 `~/.codex/skills/` 安装 10 个通用技能、11 个 `taotao-*` 技能和 [6 个完整快照](bundled/README.md)。安装状态记录在 `~/.local/share/agent-skills/`。安装器不写入 `~/.agents/`、`~/.claude/` 或 `config.toml`，不安装其余 14 个旧入口。
+该命令联网获取 [4 个固定版本的研发依赖](skills/taotao-flow/deps.lock.json)，保存到 `~/.taotao/vendor/` 供现有技能按需读取，不额外增加全局入口。只装 35 个技能时去掉 `--with-deps`，克隆后可以离线运行。新机器会在 `~/.codex/skills/` 安装 10 个通用技能、8 个 AI 工程技能、11 个 `taotao-*` 技能和 [6 个完整快照](bundled/README.md)。安装状态记录在 `~/.local/share/agent-skills/`。安装器不写入 `~/.agents/`、`~/.claude/` 或 `config.toml`，不安装其余 14 个旧入口。
 
 - **预览**　加 `--dry-run` 只看计划。用 `--home <dir>` 指定测试用的用户主目录。
 - **升级**　在仓库根目录运行 `SKILLCTL_MANAGED_UPDATE=1 git pull --ff-only` 跳过旧版自动同步，再运行 `python3 scripts/install_codex.py --with-deps`。仅复用清单中原本位于 `~/.agents/skills/` 的 5 项相同副本。发现其他同名副本、链接冲突或本地修改时会在安装前停止。详见[升级与冲突处理](docs/codex-skills-guide.zh-CN.md#安装范围与核对)。
 - **运行依赖**　Archify 需要 Node.js 18 或更高版本，浏览器检查另需 Chrome。Go、扫描工具、MCP 和项目 Git 钩子按需单独配置。已有 4 份本地 Git 仓库时，可用 `--with-deps --deps-from /path/to/vendor` 离线恢复。
 
+## AI Engineering
+
+[AI 工程上手指南与离线示例](docs/ai-engineering.zh-CN.md) · [8 个入口的触发方式](docs/codex-skills-guide.zh-CN.md#ai-工程)
+
+在 Codex 对话里用 `$ai-agent-design` 设计智能体，或用 `$ai-agent-review` 审查已有调用链。评测脚本可用 Python 标准库离线比较分类结果和检索证据。没有新增线上服务、后台任务或 API 密钥要求。
+
 ## Codex personal profile
 
 The [Codex review](docs/codex-skill-review.md) explains the responsibilities and
-migration choices for 41 personal entries. The optional
+migration choices for the original 41 personal entries. The current profile adds eight AI engineering skills, for 35 active entries and 14 retired entries. The optional
 [codex-profile.json](codex-profile.json) records source paths, fingerprints
 and replacements. To check this profile
 with Python 3.11 or newer, run `python3 scripts/codex_profile.py`. To print
@@ -119,10 +125,10 @@ python3 scripts/skillctl.py verify
 python3 tests/test_inventory.py
 ```
 
-For just the 10 Codex user skills in the manifest, use
+For just the 18 Codex user skills in the manifest, use
 `python3 scripts/skillctl.py install --target codex` and check them with
 `python3 scripts/skillctl.py status --target codex`. Skip this step if you
-used `install_codex.py` for all 27. In Codex, `$taotao-flow tt:init` uses the `--codex` option
+used `install_codex.py` for all 35. In Codex, `$taotao-flow tt:init` uses the `--codex` option
 to keep the Git pre-push check and skip Claude files.
 
 Inspect local installations and optionally compare the Git remote.

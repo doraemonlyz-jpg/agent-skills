@@ -1,0 +1,6 @@
+{"id":"s1","decision":"risk","cost":0.001,"latency_ms":110}
+{"id":"s2","decision":"normal","cost":0.001,"latency_ms":130}
+{"id":"s3","decision":"normal","cost":0.001,"latency_ms":140}
+{"id":"s4","decision":"risk","cost":0.002,"latency_ms":160}
+{"id":"s5","decision":"risk","cost":0.002,"latency_ms":210}
+{"id":"s6","decision":"review","cost":0.002,"latency_ms":230}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent 架构评审"
+  short_description: "沿模型、工具、状态和后处理追踪已有智能体的错误，给出复现依据。"
+  default_prompt: "$ai-agent-review 只读检查这份 Agent 调用记录。模型原判转人工，接口却返回通过，找出第一个出现分歧的环节。"

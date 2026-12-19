@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent 方案设计"
+  short_description: "比较固定流程和智能体方案，设计工具契约、停止条件及异常回退。"
+  default_prompt: "$ai-agent-design 设计一个长文本分类 Agent。比较固定流程与按需补充上下文两种方案，给出证据格式、停止条件和异常处理。"

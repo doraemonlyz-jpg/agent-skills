@@ -41,8 +41,8 @@ def profile_sources(manager):
     """Extend this installer only. Keep the release manifest and other targets separate."""
     entries = inventory(manager.repo)
     active = {k: v for k, v in entries.items() if v["action"] == "keep"}
-    if len(active) != 27:
-        raise SkillctlError(f"expected 27 active skills, found {len(active)}. Check the checkout.")
+    if len(active) != 35:
+        raise SkillctlError(f"expected 35 active skills, found {len(active)}. Check the checkout.")
     for name, rule in sorted(active.items()):
         if name in manager.by_name:
             continue
