@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品指标与收益评估"
+  short_description: "定义业务指标和试点验收口径，核对分母、风险、人工成本与收益"
+  default_prompt: "$pm-metrics 定义新流程的试点指标，核查每千单成本、人工耗时和不同风险等级的漏判。"

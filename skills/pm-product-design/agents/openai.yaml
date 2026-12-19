@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品流程与验收场景"
+  short_description: "将选定的业务场景转为用户流程、权限边界、异常分支和验收样例"
+  default_prompt: "$pm-product-design 设计工单补件流程，说明谁能退回、何时恢复处理以及怎样验收。"

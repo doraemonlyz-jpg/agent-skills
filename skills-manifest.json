@@ -169,6 +169,56 @@
       "dependencies": []
     },
     {
+      "name": "pm-discovery",
+      "path": "skills/pm-discovery",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "pm-metrics",
+      "path": "skills/pm-metrics",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "pm-prioritization",
+      "path": "skills/pm-prioritization",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "pm-product-design",
+      "path": "skills/pm-product-design",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "pm-research-synthesis",
+      "path": "skills/pm-research-synthesis",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
       "name": "project-engineering-standards-bootstrap",
       "path": "skills/project-engineering-standards-bootstrap",
       "version": "1.0.1",

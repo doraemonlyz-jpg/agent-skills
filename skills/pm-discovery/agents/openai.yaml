@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品需求调研"
+  short_description: "通过逐轮访谈还原真实业务事件，定位痛点、影响和待核实的证据"
+  default_prompt: "$pm-discovery 请一次问一个问题，从最近一笔退回的工单开始，帮我找到值得做的产品改进。"

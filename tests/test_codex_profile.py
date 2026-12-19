@@ -3,6 +3,7 @@
 from collections import Counter
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -27,14 +28,24 @@ class CodexProfileTests(unittest.TestCase):
         self.entries = profile.inventory(ROOT)
 
     def test_complete_profile(self):
-        self.assertEqual(len(self.entries), 49)
+        self.assertEqual(len(self.entries), 54)
         self.assertEqual(Counter(r["action"] for r in self.entries.values()),
-                         {"keep": 35, "merge": 7, "off": 7})
+                         {"keep": 40, "merge": 7, "off": 7})
         self.assertNotIn("citrix-vdi-ops", self.entries)
         self.assertNotIn("mystockagent-delivery-workflow", self.entries)
         for name, rule in self.entries.items():
             if rule["action"] == "merge":
                 self.assertEqual(self.entries[rule["use"]]["action"], "keep", name)
+
+    def test_guide_covers_each_active_skill_once(self):
+        guide = (ROOT / "docs/codex-skills-guide.zh-CN.md").read_text(encoding="utf-8")
+        headings = re.findall(r"^### (\d+)\. `([a-z0-9-]+)`", guide, re.M)
+        active = [name for name, rule in self.entries.items() if rule["action"] == "keep"]
+        self.assertCountEqual([name for _, name in headings], active)
+        self.assertEqual([int(number) for number, _ in headings], list(range(1, len(active) + 1)))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"换机一键安装 {len(active)} 个 Codex 技能", readme)
+        self.assertIn(f"换机一键安装-{len(active)}-个-codex-技能", guide)
 
     @patch.object(profile, "load_manifest", return_value=[])
     def test_invalid_rules_rejected(self, _manifest):
@@ -76,7 +87,7 @@ class CodexProfileTests(unittest.TestCase):
         check = subprocess.run([sys.executable, "-B", str(profile.__file__)],
                                text=True, capture_output=True)
         self.assertEqual(check.returncode, 1, check.stderr)
-        self.assertEqual(check.stdout.count("CHANGED "), 49)
+        self.assertEqual(check.stdout.count("CHANGED "), len(self.entries))
         self.assertEqual(config.read_text(), custom + fragment)
         alias = custom.replace("~/other", "~/.agents/skills/oh-my-mermaid/omm-push")
         with self.assertRaisesRegex(ValueError, "duplicate override"):

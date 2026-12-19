@@ -1,0 +1,4 @@
+interface:
+  display_name: "需求证据整理"
+  short_description: "合并多方访谈、业务记录和反馈，保留证据来源、分歧与待核实事项"
+  default_prompt: "$pm-research-synthesis 把访谈和工单归并成可追溯的发现，标明哪些说法互相冲突。"

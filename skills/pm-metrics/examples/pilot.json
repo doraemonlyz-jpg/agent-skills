@@ -1,0 +1,32 @@
+{
+  "baseline": {
+    "population": "synthetic-new-tracks-v1",
+    "unit": "unique_track_version",
+    "days": 7,
+    "currency": "CNY",
+    "audit_method": "independent-blind-review-v1",
+    "eligible": 1000,
+    "human_minutes": 600,
+    "labor_per_hour": 60,
+    "infra_total": 100,
+    "risks": {
+      "high": {"verified": 10, "missed": 0},
+      "other": {"verified": 50, "missed": 5}
+    }
+  },
+  "pilot": {
+    "population": "synthetic-new-tracks-v1",
+    "unit": "unique_track_version",
+    "days": 7,
+    "currency": "CNY",
+    "audit_method": "independent-blind-review-v1",
+    "eligible": 2000,
+    "human_minutes": 800,
+    "labor_per_hour": 60,
+    "infra_total": 400,
+    "risks": {
+      "high": {"verified": 20, "missed": 1},
+      "other": {"verified": 100, "missed": 4}
+    }
+  }
+}

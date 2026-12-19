@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品优先级与试点范围"
+  short_description: "比较需求价值、风险、证据和投入，选定最小试点与暂缓事项"
+  default_prompt: "$pm-prioritization 从三个改进建议中选出本月值得试点的一项，列出会改变选择的条件。"

@@ -69,6 +69,7 @@ python3 skills/ai-rag/scripts/evaluate_retrieval.py skills/ai-rag/examples/retri
 
 ## 与已有工程流程配合
 
+- **尚未确定试点**时，可以先用 [产品工程指南](product-engineering.zh-CN.md) 核对真实案例、投入和授权范围。用 `$pm-metrics` 定义线上业务指标，用 `$ai-eval` 验证模型和智能体在样本上的表现。
 - **已有设计需要跨系统评审**时使用 `$technical-design-review`。把工具选择、状态污染和错误归因等专门问题留给 `$ai-agent-review`。
 - **开发涉及 Go 服务**时沿用现有 `tt:*` 流程。Python 适配器与服务测试可独立处理。业务效果评测和软件测试分别保留证据。
 - **准备发布**时将基线对比、关键失败用例、授权检查、容量和回滚条件交给 `$production-readiness`。任何评审结论都不自动执行上线。
