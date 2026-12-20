@@ -171,7 +171,7 @@
     {
       "name": "pm-discovery",
       "path": "skills/pm-discovery",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "targets": [
         "codex"
       ],
@@ -181,7 +181,7 @@
     {
       "name": "pm-metrics",
       "path": "skills/pm-metrics",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "targets": [
         "codex"
       ],
@@ -211,7 +211,7 @@
     {
       "name": "pm-research-synthesis",
       "path": "skills/pm-research-synthesis",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "targets": [
         "codex"
       ],
