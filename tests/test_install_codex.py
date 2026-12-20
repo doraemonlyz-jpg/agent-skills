@@ -16,6 +16,7 @@ if sys.version_info < (3, 11):
 ROOT = Path(__file__).resolve().parents[1]
 with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
     import codex_deps
+    from codex_profile import inventory
     from skillctl import archive_revision, tree_hash
 
 
@@ -44,9 +45,14 @@ class InstallCodexTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
         return result
 
+    def assert_private_install(self, reused=()):
+        expected = {name for name, rule in inventory(ROOT).items() if rule["action"] == "keep"}
+        self.assertEqual({p.parent.name for p in self.skills.glob("*/SKILL.md")},
+                         expected.difference(reused))
+
     def test_clean_install_and_repeat(self):
         self.cli()
-        self.assertEqual(len(list(self.skills.glob("*/SKILL.md"))), 40)
+        self.assert_private_install()
         self.assertFalse((self.home / ".agents/skills").exists())
         self.assertFalse((self.home / ".claude").exists())
         self.assertFalse((self.home / ".taotao").exists())
@@ -83,7 +89,7 @@ class InstallCodexTests(unittest.TestCase):
         self.cli()
         self.assertEqual(snapshot(shared.parent), before)
         self.assertFalse(os.path.lexists(self.skills / shared.name))
-        self.assertEqual(len(list(self.skills.glob("*/SKILL.md"))), 39)
+        self.assert_private_install({shared.name})
         self.cli(script="codex_profile.py")
 
     def test_disabled_entry_does_not_change_config_or_install_files(self):
@@ -184,7 +190,7 @@ class InstallCodexTests(unittest.TestCase):
         self.assertEqual(list(self.home.iterdir()), [])
 
         self.cli(*self.flags, repo=self.repo)
-        self.assertEqual(len(list(self.skills.glob("*/SKILL.md"))), 40)
+        self.assert_private_install()
         self.assertFalse((self.home / ".agents").exists())
         self.assertFalse((self.home / ".claude").exists())
         for item in self.data["deps"]:

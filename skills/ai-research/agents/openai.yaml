@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 技术预研与论文精读"
+  short_description: "检索和精读论文，核对开源条件、实验依据和实际部署代价，设计可复现实验"
+  default_prompt: "$ai-research 对比两条语音识别路线，核对论文和代码，设计最小对照实验。"

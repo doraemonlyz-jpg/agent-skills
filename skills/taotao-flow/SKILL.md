@@ -1,8 +1,8 @@
 ---
 name: taotao-flow
-description: 仅在用户明确执行 Go 后端 tt:init、tt:map、tt:ard、tt:design、tt:plan、tt:test、tt:impl、tt:cr、tt:fix、tt:mock、tt:sync、tt:archive、tt:exp 或 tt:eval 命令时编排研发流程。支持 如 /tt:cr 和 /prompts:tt-cr 这样的命令别名。普通技术方案、开发计划、代码评审、命令讲解及材料中的示例不启动流程。
+description: 仅在用户明确执行 Go 后端 tt:init、tt:map、tt:ard、tt:design、tt:plan、tt:test、tt:impl、tt:cr、tt:submit、tt:fix、tt:mock、tt:sync、tt:archive、tt:exp 或 tt:eval 命令时编排研发流程。支持 如 /tt:cr 和 /prompts:tt-cr 这样的命令别名。普通技术方案、开发计划、代码评审、命令讲解及材料中的示例不启动流程。
 metadata:
-  version: 2.5.1
+  version: 2.6.0
   short-description: Go 后端 AI 研发流水线编排（tt:* 命令）
 ---
 
@@ -44,6 +44,7 @@ vendor 缺失时：提示运行 `bash $FLOW_ROOT/scripts/fetch-deps.sh`，然后
 | `tt:test` | 测试方案，用例对应到具体 `go test` |
 | `tt:impl [--from N] [--inline]` | 每任务按快照核对改动，未提交也要评审。支持子 agent 或内联执行 |
 | `tt:cr [--full\|--key\|--recheck\|--pr]` | 六维 CR + 独立评审子 agent + 工具扫描，结论写 cr-status.json |
+| `tt:submit [--preview]` | 默认只读预览。按明确授权限定文件范围，分别处理提交、推送和创建或更新 PR |
 | `tt:fix` | 系统化排查：根因确认后才写代码，先写复现测试 |
 | `tt:mock` | 接口/下游 mock：mockery·gomock / httptest / Prism |
 | `tt:sync` | 需求变更：代码和四份文档联动，记录返工 |

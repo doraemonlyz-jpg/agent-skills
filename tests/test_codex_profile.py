@@ -28,9 +28,9 @@ class CodexProfileTests(unittest.TestCase):
         self.entries = profile.inventory(ROOT)
 
     def test_complete_profile(self):
-        self.assertEqual(len(self.entries), 54)
+        self.assertEqual(len(self.entries), 56)
         self.assertEqual(Counter(r["action"] for r in self.entries.values()),
-                         {"keep": 40, "merge": 7, "off": 7})
+                         {"keep": 42, "merge": 7, "off": 7})
         self.assertNotIn("citrix-vdi-ops", self.entries)
         self.assertNotIn("mystockagent-delivery-workflow", self.entries)
         for name, rule in self.entries.items():

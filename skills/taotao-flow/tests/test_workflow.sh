@@ -335,7 +335,7 @@ echo "== S6 skill 文件"
 for s in "$SKILLS"/taotao-*/SKILL.md; do
   check "frontmatter $(basename "$(dirname "$s")")" "head -1 '$s' | grep -q '^---$' && sed -n '2,5p' '$s' | grep -q '^name: ' && sed -n '2,6p' '$s' | grep -q '^description: '"
 done
-for c in init map ard design plan test impl cr fix mock sync archive exp eval; do
+for c in init map ard design plan test impl cr submit fix mock sync archive exp eval; do
   check "命令文件 $c.md" "[ -f '$FLOW/commands/$c.md' ]"
 done
 

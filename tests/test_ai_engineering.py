@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, patch
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = {
     "ai-agent-design", "ai-agent-review", "ai-agent-security", "ai-eval",
-    "ai-llm-engineering", "ai-ml-engineering", "ai-python-engineering", "ai-rag",
+    "ai-llm-engineering", "ai-ml-engineering", "ai-python-engineering", "ai-rag", "ai-research",
 }
 
 

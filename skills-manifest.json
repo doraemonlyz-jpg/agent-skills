@@ -82,6 +82,16 @@
       "dependencies": []
     },
     {
+      "name": "ai-research",
+      "path": "skills/ai-research",
+      "version": "1.0.0",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
       "name": "coding-standards",
       "path": "skills/coding-standards",
       "version": "1.1.1",
@@ -105,7 +115,7 @@
     {
       "name": "context-handoff",
       "path": "skills/context-handoff",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "targets": [
         "codex",
         "claude"
@@ -212,6 +222,16 @@
       "name": "pm-research-synthesis",
       "path": "skills/pm-research-synthesis",
       "version": "1.1.1",
+      "targets": [
+        "codex"
+      ],
+      "scope": "user",
+      "dependencies": []
+    },
+    {
+      "name": "presentation-report-styles",
+      "path": "skills/presentation-report-styles",
+      "version": "1.0.0",
       "targets": [
         "codex"
       ],

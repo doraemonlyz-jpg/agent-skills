@@ -1,0 +1,4 @@
+interface:
+  display_name: "PPT 汇报设计与校对"
+  short_description: "按汇报对象与模板设计 PPT 叙事、图表和讲稿，校对原文和版式"
+  default_prompt: "$presentation-report-styles 按给定模板设计五页管理层汇报，列出每页结论、依据和讲稿。"

@@ -16,7 +16,7 @@ SKILLS_SRC="$REPO/skills"
 FLOW="$SKILLS_SRC/taotao-flow"
 LOCK="$FLOW/deps.lock.json"
 VENDOR="${TAOTAO_VENDOR:-$HOME/.taotao/vendor}"
-CMDS="init map ard design plan test impl cr fix mock sync archive exp eval"
+CMDS="init map ard design plan test impl cr submit fix mock sync archive exp eval"
 MARK="taotao-flow · tt:"
 
 LEGACY=0; UNINSTALL=0; SETUP_MCP=0; FETCH=1

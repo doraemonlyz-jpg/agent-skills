@@ -1,6 +1,6 @@
 # AI Engineering 使用指南
 
-这 8 个技能分别解决设计、实现、诊断和评测中的具体问题。它们随[个人 Codex 配置](../README.md)一起安装，可以单独点名。安装后不启动服务，不连接模型，不修改项目钩子。
+这 9 个技能分别解决预研、设计、实现、诊断和评测中的具体问题。它们随[个人 Codex 配置](../README.md)一起安装，可以单独点名。安装后不启动服务，不连接模型，不修改项目钩子。
 
 ## 用一个文本分类任务起步
 
@@ -32,6 +32,17 @@ $ai-eval 根据这份设计制定首轮离线评测。以现有流程为基线�
 | Python 服务如何离线测推理异常 | [ai-python-engineering](../skills/ai-python-engineering/SKILL.md) | 路由、依赖版本和异常约定 | [FastAPI 接口与 pytest 示例](../skills/ai-python-engineering/references/classification.md) |
 | 离线得分好，换数据就变差 | [ai-ml-engineering](../skills/ai-ml-engineering/SKILL.md) | 样本切分、特征、实验配置、训练日志 | 泄漏分析、可复现实验与 [PyTorch 训练检查](../skills/ai-ml-engineering/references/pytorch.md) |
 | 引用不对，怀疑检索没找全证据 | [ai-rag](../skills/ai-rag/SKILL.md) | 查询时点、授权范围、预期证据与排名 | 检索遗漏、重排损失和生成错误的区分 |
+
+## 从论文到对照实验
+
+用 [ai-research](../skills/ai-research/SKILL.md) 查论文或核对已有材料。下面这类问题应先查清研究条件，得出值得试验的候选，再决定是否进入工程评测。
+
+```text
+$ai-research 比较两条候选技术路线，核对论文版本、代码和权重许可、测试集与指标。
+给出离线部署仍需测量的项目和一次最小对照实验。没有公开数据的地方留待核实。
+```
+
+查到标题和摘要只完成了初筛。精读时核对原文表格、对照方法与限制。把可比样本、指标定义、停止条件交给评测人员，区分论文结果与实际复现结果。
 
 ## 在本地跑两个例子
 

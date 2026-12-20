@@ -12,7 +12,7 @@ PRD ─▶ tt:ard ─▶ tt:design ─▶ tt:plan ─▶ tt:test ─▶ tt:impl 
 
 ## 安装
 
-**仅使用 Codex** 时，在仓库根目录执行 `python3 scripts/install_codex.py --with-deps`，装齐 27 个个人技能并恢复 4 个锁定依赖。详见[换机与更新说明](../../docs/codex-skills-guide.zh-CN.md#安装范围与核对)。以下是多客户端安装方式，两种方式选其一。
+**仅使用 Codex** 时，在仓库根目录执行 `python3 scripts/install_codex.py --with-deps`，装齐清单中的 Codex 技能并恢复 4 个锁定依赖。详见[换机与更新说明](../../docs/codex-skills-guide.zh-CN.md#安装范围与核对)。以下是多客户端安装方式，两种方式选其一。
 
 ### 多客户端安装
 
@@ -45,9 +45,12 @@ tt:init                      # 每个项目一次，生成项目骨架、配置�
 tt:map                       # 知识索引
 tt:ard <Notion 链接 | 文件路径 | URL | 需求描述>
 tt:design → tt:plan → tt:test → tt:impl → tt:cr
-（说"推送/提 PR"时过提交门禁；Claude Code 下 git push 会被 hook 强制检查）
+tt:submit --preview          # 本地预览，不提交、不推送
+tt:submit 仅本地提交 src/foo.go 的本次修复，不推送
 tt:archive <需求名> → tt:eval
 ```
+
+[tt:submit](commands/submit.md) 是可选步骤。需要推送或提 PR 时明确指定动作和目标，按原有提交门禁执行。
 
 流程只由显式命令启动。讲解、引用示例和通用方案讨论不启动流程。只读审查不生成门禁结果。两边都可以直接输入 `tt:ard`。Claude Code 也支持 `/tt:ard`。已安装兼容提示词的 Codex 环境可用 `/prompts:tt-ard`。
 
@@ -65,6 +68,7 @@ tt:archive <需求名> → tt:eval
 | `tt:test` | 测试方案，用例对应到测试函数名 |
 | `tt:impl [--from N] [--inline]` | superpowers SDD：每任务一个新子 agent 实现 + 评审 + 终审；无子 agent 时内联 |
 | `tt:cr [--full\|--key\|--recheck\|--pr]` | vet/lint/gosec/govulncheck + samber 规范六维审 + 独立评审子 agent |
+| `tt:submit [--preview]` | 默认只读预览。按明确授权限定文件范围，分别处理提交、推送和创建或更新 PR |
 | `tt:fix` | systematic-debugging：根因确认后才修，先写复现测试 |
 | `tt:mock` | 手写 fake / mockery / gomock / httptest / Prism |
 | `tt:sync` | 需求变更：契约→代码→文档联动，记录返工原因 |
